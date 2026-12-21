@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+*.o
+*.elf
+*.map
+.ipynb_checkpoints/
+*.aux
+*.log
+*.out
+.DS_Store
+tools/
