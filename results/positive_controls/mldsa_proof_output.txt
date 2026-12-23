@@ -1,0 +1,14 @@
+=== Task D2 positive control: ML-DSA-44 (Groot Bruinderink & Pessl TCHES 2018) ===
+secret s1 (synthetic, eta=2) first 16 coeffs = [2, -1, -2, 1, 2, 0, -2, 1, 2, 2, -1, -1, -2, -2, -2, 1]
+challenge c1 weight (nonzero count) = 39 (expected tau=39)
+challenge c2 weight (nonzero count) = 39 (expected tau=39)
+c1 == c2: False (must be False for the attack's precondition)
+
+TARGETED fault applied: z1 and z2 computed with the SAME masking vector y
+(simulating the fault Groot Bruinderink & Pessl induce on the device)
+
+--- attacks/mldsa_fault.py result ---
+recovered s1 first 16 coeffs = [2, -1, -2, 1, 2, 0, -2, 1, 2, 2, -1, -1, -2, -2, -2, 1]
+recovered s1 == true s1 (all 256 coefficients): True
+
+POSITIVE CONTROL RESULT: PASS

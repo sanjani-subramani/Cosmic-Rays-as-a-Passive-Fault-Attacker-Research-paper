@@ -1,0 +1,15 @@
+=== Task D2 positive control: RSA-CRT (Boneh-DeMillo-Lipton Bellcore attack) ===
+Targeted fault: bit 3 of the s1 CRT branch, flipped during Unicorn/Cortex-M
+emulation of targets/rsa_crt_sign.c (see results/phase1_positive_control.md).
+
+faulty signature = 604714977
+message m        = 123456789, public e = 11, public n = 762726953
+
+--- attacks/bellcore.py result ---
+{'p': 26903, 'q': 28351, 'd': 69333791}
+
+recovered {p,q} == true {p,q}: {p,q} = {26903,28351} vs true = {28351,26903}
+recovered d == true d: True
+p*q == n: True
+
+POSITIVE CONTROL RESULT: PASS
