@@ -1,0 +1,13 @@
+orbit,algorithm,lambda_per_year_typ_scenario
+LEO,rsa_crt,0.0010059114480592591
+LEO,ecdsa,0.0
+LEO,ed25519,0.0
+LEO,mldsa,NOT_MEASURABLE
+GEO,rsa_crt,9.879618579081482
+GEO,ecdsa,0.0
+GEO,ed25519,0.0
+GEO,mldsa,NOT_MEASURABLE
+LUNAR,rsa_crt,9.936858547674076
+LUNAR,ecdsa,0.0
+LUNAR,ed25519,0.0
+LUNAR,mldsa,NOT_MEASURABLE
