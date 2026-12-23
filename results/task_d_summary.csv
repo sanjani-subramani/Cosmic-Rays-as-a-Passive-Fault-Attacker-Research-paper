@@ -1,0 +1,7 @@
+algorithm,mode,fault_source,n_trials_or_signatures,n_invalid_signatures,p_key_recovery_given_invalid_signature,targeted_fault_result,notes
+rsa_crt,n/a,phase1_unicorn_exhaustive_sweep,30,30,1.0,PASS (30/30),Every single-bit fault on either CRT branch IS the Bellcore precondition; exhaustive not random sampling.
+ecdsa,det,task_c_qemu_random_register_fault,100,3,0.0,PASS,0/3 real invalid signatures shared the baseline r (nonce unperturbed); Method A/B preconditions never met by this campaign's design.
+ecdsa,hedged,task_c_qemu_random_register_fault,100,5,0.0,PASS,No fixed baseline r exists for hedged mode; Method A inapplicable by construction; Method B needs many different-message biased-nonce sigs, not produced here.
+ed25519,det,task_c_qemu_random_register_fault,100,1,0.0,PASS,The 1 real invalid signature changed R (nonce perturbed); Romailler-Pelissier's same-R precondition not met.
+mldsa,det,task_c_qemu_random_register_fault,100,5,0.0,PASS,Requires 2 different-message signatures sharing masking vector y and z extracted from packed signature; not producible/implemented from this single-message campaign.
+mldsa,hedged,task_c_qemu_random_register_fault,100,7,0.0,PASS,Same reason as mldsa det.
