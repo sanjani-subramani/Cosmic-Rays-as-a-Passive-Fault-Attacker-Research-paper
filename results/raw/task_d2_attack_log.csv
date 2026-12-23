@@ -1,0 +1,80 @@
+trial_id,target,algorithm,mode,stepi,fault_kind,reg_or_word,bit,key_recovered,detail
+202,ed25519_det,ed25519,det,3621,memory,9,0,not_applicable,fault changed R (nonce perturbed)
+205,ed25519_det,ed25519,det,1890,memory,10,9,not_applicable,fault changed R (nonce perturbed)
+207,ed25519_det,ed25519,det,2988,memory,14,7,not_applicable,fault changed R (nonce perturbed)
+208,ed25519_det,ed25519,det,3192,memory,2,18,not_applicable,fault changed R (nonce perturbed)
+212,ed25519_det,ed25519,det,1620,register,r7,20,not_applicable,fault changed R (nonce perturbed)
+214,ed25519_det,ed25519,det,2947,memory,7,4,not_applicable,fault changed R (nonce perturbed)
+217,ed25519_det,ed25519,det,3041,register,r0,0,not_applicable,fault changed R (nonce perturbed)
+220,ed25519_det,ed25519,det,2112,register,r3,0,not_applicable,fault changed R (nonce perturbed)
+221,ed25519_det,ed25519,det,2491,register,r2,29,not_applicable,fault changed R (nonce perturbed)
+222,ed25519_det,ed25519,det,1955,register,r8,8,not_applicable,fault changed R (nonce perturbed)
+223,ed25519_det,ed25519,det,2170,register,r6,10,not_applicable,fault changed R (nonce perturbed)
+226,ed25519_det,ed25519,det,3683,memory,6,1,not_applicable,fault changed R (nonce perturbed)
+229,ed25519_det,ed25519,det,3075,memory,2,12,not_applicable,fault changed R (nonce perturbed)
+230,ed25519_det,ed25519,det,3113,memory,10,8,not_applicable,fault changed R (nonce perturbed)
+231,ed25519_det,ed25519,det,3728,register,r7,5,not_applicable,fault changed R (nonce perturbed)
+232,ed25519_det,ed25519,det,1495,register,r7,8,not_applicable,fault changed R (nonce perturbed)
+233,ed25519_det,ed25519,det,1349,memory,9,0,not_applicable,fault changed R (nonce perturbed)
+237,ed25519_det,ed25519,det,1596,register,r9,15,not_applicable,fault changed R (nonce perturbed)
+239,ed25519_det,ed25519,det,568,register,r5,7,not_applicable,fault changed R (nonce perturbed)
+243,ed25519_det,ed25519,det,2012,register,lr,8,not_applicable,fault changed R (nonce perturbed)
+248,ed25519_det,ed25519,det,3925,memory,5,0,not_applicable,fault changed R (nonce perturbed)
+252,ed25519_det,ed25519,det,2015,memory,13,20,not_applicable,fault changed R (nonce perturbed)
+253,ed25519_det,ed25519,det,3809,memory,9,29,not_applicable,fault changed R (nonce perturbed)
+256,ed25519_det,ed25519,det,2144,memory,2,3,not_applicable,fault changed R (nonce perturbed)
+257,ed25519_det,ed25519,det,3180,register,r9,5,not_applicable,fault changed R (nonce perturbed)
+259,ed25519_det,ed25519,det,2433,register,r12,16,not_applicable,fault changed R (nonce perturbed)
+260,ed25519_det,ed25519,det,2837,memory,8,23,not_applicable,fault changed R (nonce perturbed)
+266,ed25519_det,ed25519,det,3127,register,r7,6,not_applicable,fault changed R (nonce perturbed)
+267,ed25519_det,ed25519,det,2830,register,r2,21,not_applicable,fault changed R (nonce perturbed)
+269,ed25519_det,ed25519,det,1230,register,r0,31,not_applicable,fault changed R (nonce perturbed)
+274,ed25519_det,ed25519,det,2544,memory,6,30,not_applicable,fault changed R (nonce perturbed)
+282,ed25519_det,ed25519,det,3710,memory,1,16,not_applicable,fault changed R (nonce perturbed)
+283,ed25519_det,ed25519,det,984,register,r4,10,not_applicable,fault changed R (nonce perturbed)
+286,ed25519_det,ed25519,det,154,memory,9,4,not_applicable,fault changed R (nonce perturbed)
+290,ed25519_det,ed25519,det,2446,memory,7,1,not_applicable,fault changed R (nonce perturbed)
+292,ed25519_det,ed25519,det,1672,register,r9,4,not_applicable,fault changed R (nonce perturbed)
+293,ed25519_det,ed25519,det,1881,memory,7,2,not_applicable,fault changed R (nonce perturbed)
+295,ed25519_det,ed25519,det,352,register,r1,14,not_applicable,fault changed R (nonce perturbed)
+296,ed25519_det,ed25519,det,2513,register,r3,17,not_applicable,fault changed R (nonce perturbed)
+301,mldsa_det,mldsa,det,2332,register,r5,24,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+304,mldsa_det,mldsa,det,2871,memory,8,18,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+307,mldsa_det,mldsa,det,1174,memory,6,10,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+308,mldsa_det,mldsa,det,2340,register,r8,23,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+310,mldsa_det,mldsa,det,42,memory,2,15,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+315,mldsa_det,mldsa,det,1679,register,lr,7,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+319,mldsa_det,mldsa,det,1235,memory,3,15,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+323,mldsa_det,mldsa,det,2750,memory,8,19,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+327,mldsa_det,mldsa,det,1130,register,r1,6,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+339,mldsa_det,mldsa,det,3738,memory,9,16,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+346,mldsa_det,mldsa,det,3457,register,r6,10,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+354,mldsa_det,mldsa,det,943,register,r7,5,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+362,mldsa_det,mldsa,det,2275,register,r6,10,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+364,mldsa_det,mldsa,det,1733,memory,0,12,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+366,mldsa_det,mldsa,det,1906,memory,9,16,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+367,mldsa_det,mldsa,det,1490,memory,8,2,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+368,mldsa_det,mldsa,det,2981,memory,6,11,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+372,mldsa_det,mldsa,det,1868,memory,9,8,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+385,mldsa_det,mldsa,det,3568,register,r4,24,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+391,mldsa_det,mldsa,det,992,memory,8,16,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+395,mldsa_det,mldsa,det,1546,register,r4,5,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+396,mldsa_det,mldsa,det,498,memory,0,7,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+401,mldsa_hedged,mldsa,hedged,658,memory,3,22,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+404,mldsa_hedged,mldsa,hedged,1531,register,lr,1,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+406,mldsa_hedged,mldsa,hedged,806,register,r4,24,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+420,mldsa_hedged,mldsa,hedged,1810,register,r1,8,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+421,mldsa_hedged,mldsa,hedged,2667,register,r5,9,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+429,mldsa_hedged,mldsa,hedged,3901,register,r1,3,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+432,mldsa_hedged,mldsa,hedged,274,memory,6,15,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+434,mldsa_hedged,mldsa,hedged,2958,register,lr,3,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+436,mldsa_hedged,mldsa,hedged,2925,register,r12,5,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+438,mldsa_hedged,mldsa,hedged,2467,register,r3,9,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+446,mldsa_hedged,mldsa,hedged,2071,memory,3,13,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+458,mldsa_hedged,mldsa,hedged,354,memory,5,2,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+460,mldsa_hedged,mldsa,hedged,923,memory,3,22,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+470,mldsa_hedged,mldsa,hedged,3604,register,r5,0,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+472,mldsa_hedged,mldsa,hedged,2371,memory,3,4,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+477,mldsa_hedged,mldsa,hedged,3584,memory,0,18,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+484,mldsa_hedged,mldsa,hedged,1140,register,r5,4,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
+499,mldsa_hedged,mldsa,hedged,2621,register,r1,18,not_applicable,requires decoding z from the packed FIPS 204 signature and two different-message signatures sharing y; not implemented in this pass
