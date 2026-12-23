@@ -19,11 +19,24 @@ Everything in `seu_rates.csv` is either read directly from a source I opened, or
 rate per bit per day = (upsets per day for the whole memory) / (number of bits in that memory).
 Example: 250 / (512 x 2^20) = 4.66e-7. If "Mbit" meant 10^6 instead of 2^20 the result is 4.88e-7 (5% different).
 
+## GEO and lunar: modeled, not measured (SPENVIS)
+GEO and lunar have no published in-orbit measured SEU rate we could find (see `GEO_MEASURED`/`LUNAR_MEASURED` rows, still `NOT FOUND`). Instead, the user ran SPENVIS (ESA) on 23-Dec-2026 and the output is recorded as rows `SPENVIS2026_GEO` and `SPENVIS2026_LUNAR`.
+
+These two rows are **MODELED, not measured**, and must always be labeled "modeled" in any table or figure that uses them, to keep them distinct from the real measured LEO rows above.
+
+- Tool: SPENVIS 4.6.14.3590, model "Short-term SEU rates".
+- Environment: ISO-15390 GCR, Solar Minimum (May 1996), ion range H-U; proton Bendel parameters A=4.88 MeV, B=7.09 MeV.
+- Device: **DEFAULT**, SPENVIS's own built-in user-defined example device (Si, 38.70x38.70x2.00 um, Qc=1.13e-2 pC, SEU algorithm CREME) — **not a real Cortex-M part**, because no real Cortex-M SRAM cross-section exists yet (see `CORTEXM_XSECTION`, still `NOT FOUND`). This is the project's best available real, citable device model, not an invented number.
+- Shielding: 0.25 cm Al equivalent.
+- GEO orbit: circular, 35,786 km altitude, 0 deg inclination, magnetic shielding ON (quiet Stormer eccentric dipole). Total rate 4.5739e-3 upsets/bit/day (direct ionization 4.5101e-3 + proton-induced 6.3818e-5).
+- Lunar orbit: SPENVIS has no native lunar/cislunar orbit option, so the GEO-altitude trajectory was reused as a free-space placeholder with magnetic shielding OFF (approximates deep-space GCR exposure; it is an approximation, not a true lunar-trajectory simulation). Total rate 4.6004e-3 upsets/bit/day (direct ionization 4.5362e-3 + proton-induced 6.4187e-5).
+
 ## Important caveats (risks for the paper)
 1. XTE is 23 degree inclination: few cosmic-ray hits, mostly trapped protons. Not like a 500 km sun-synchronous orbit. Altitude matters a lot (3.6x change from 573 to 520 km).
 2. These are old commercial SRAMs/DRAMs (1990s). A modern Cortex-M microcontroller SRAM cell has a different cross-section. We have **no** measured Cortex-M cross-section yet.
 3. Rate in the *CPU registers and stack during signing* is a different quantity from rate in a bulk memory. RQ2 must state this assumption.
-4. NOT FOUND: measured GEO rate, measured lunar rate, Cortex-M cross-section, Flying Laptop numbers. See below.
+4. **LEO is measured (real in-orbit data). GEO and lunar are modeled (SPENVIS, default example device, not a real Cortex-M cross-section).** This distinction must be kept visible everywhere these numbers are used — never present GEO/lunar as measured.
+5. NOT FOUND: measured GEO rate, measured lunar rate, Cortex-M cross-section, Flying Laptop numbers. See below.
 
 ## What you must do manually
 ### 1. Get the Flying Laptop paper (free path)
