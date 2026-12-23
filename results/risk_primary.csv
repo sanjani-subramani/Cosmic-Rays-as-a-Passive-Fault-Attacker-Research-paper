@@ -1,0 +1,5 @@
+algorithm,p_released_invalid_given_fault,n_fault_trials,p_exploitable_given_released_invalid,p_exploitable_given_fault,ci95_low,ci95_high,notes
+rsa_crt,0.2005,2000,0.9625935162094763,0.193,0.18831066380506642,0.19592910009271486,measured 386/401 exploitable among released-invalid signatures; measured_random_campaign
+ecdsa,0.02,400,0.0,0.0,0.0,0.0064883123902175375,"measured 0/8 exploitable among released-invalid signatures; measured_random_campaign (note: this measures the SAME-r/direct-recovery precondition only; see the separate K-biased TARGETED-fault model below for ECDSA's lattice attack, which this random-fault number does not cover)"
+ed25519,0.2,200,0.0,0.0,0.0,0.017524907850078465,measured 0/40 exploitable among released-invalid signatures; measured_random_campaign
+mldsa,0.13,400,NOT_MEASURABLE,NOT_MEASURABLE,,,NOT MEASURABLE: requires decoding z and the challenge seed out of the packed FIPS 204 signature (not implemented); see docs/notes/phase2_taskD_summary.md
