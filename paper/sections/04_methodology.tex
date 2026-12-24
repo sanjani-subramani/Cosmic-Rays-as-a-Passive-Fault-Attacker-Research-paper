@@ -78,6 +78,15 @@ representative dataset.
 \subsection{Two independent emulators}
 \label{sec:harness}
 
+Exhaustive, emulator-based fault simulation on real ARM-M binaries is
+itself an established, peer-reviewed methodology, not something this
+project introduces: Hoffmann, Schellenberg, and Paar's ARMORY performs
+fully automated, exhaustive fault simulation across real ARM-M binaries
+using a purpose-built emulator~\cite{hoffmann2021armory}, the same class
+of approach (emulated CPU state, single-fault injection, exhaustive or
+randomized sweep over fault location) this paper's own Unicorn and
+QEMU-ARM harnesses apply.
+
 \textbf{Unicorn.} A pure-Python CPU emulator (Unicorn Engine) running
 freestanding ARM Cortex-M (Thumb) machine code with no operating system;
 fault injection uses Unicorn's own register/memory API directly, with no

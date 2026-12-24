@@ -21,17 +21,38 @@ analog effects.
 is a real measured in-orbit figure (solid-state recorder upset logs); our
 GEO and lunar rates come from the SPENVIS space-environment modeling
 tool's default example device and radiation models, not from in-orbit
-measurement. No published measured GEO or lunar SEU rate was found in
-our literature search (rows \texttt{GEO\_MEASURED}, \texttt{LUNAR\_MEASURED}
-in \texttt{data/radiation/seu\_rates.csv} are both explicitly NOT FOUND).
-Both modeled rates are reported as single points with no stated
-uncertainty range, unlike LEO's low/typical/high measured range.
+measurement. No published measured GEO or lunar SEU rate specific to our
+device model was found in our literature search (rows
+\texttt{GEO\_MEASURED}, \texttt{LUNAR\_MEASURED} in
+\texttt{data/radiation/seu\_rates.csv} are both explicitly NOT FOUND).
+Real multi-year GEO in-flight SEU/SEL monitor data does exist in the
+literature -- Pinto et al. report flight data from the Alphasat SEU and
+SEL monitors~\cite{pinto2023alphasat}, and Hansen et al. report on-orbit
+SEU performance for a commercial 0.25-$\mu$m CMOS SRAM on a geostationary
+DSP payload~\cite{hansen2007onorbit} -- alongside further real on-orbit
+SRAM SEU data from a LEO polar-orbit
+mission~\cite{harboesorensen2008proba2}. We were not able to access
+either GEO paper's own numeric rate figures this cycle (both are behind
+IEEE Xplore access controls that our automated tooling could not pass),
+so we cite them here as available real GEO/on-orbit flight data without
+claiming our modeled rate agrees with them in order of magnitude --
+integrating a device-specific, independently obtained GEO flight rate
+remains future work. Both of our modeled rates are reported as single
+points with no stated uncertainty range, unlike LEO's low/typical/high
+measured range.
 
 \textbf{One representative device, not a specific flight part.} No real
-SRAM bit-cell cross-section for an ARM Cortex-M-class part was found
-(\texttt{CORTEXM\_XSECTION} row, NOT FOUND); SPENVIS's modeled rates use
-its own default example device, not a part this project chose or
-verified independently. Our clock-speed assumption (180~MHz) is cited to
+SRAM bit-cell cross-section for an ARM Cortex-M-class part was integrated
+into this project's own risk model (\texttt{CORTEXM\_XSECTION} row in
+\texttt{data/radiation/seu\_rates.csv}, still NOT FOUND as a project
+input); SPENVIS's modeled rates use its own default example device, not a
+part this project chose or verified independently. A real Arm Cortex-M
+radiation-induced soft-error characterization does now exist in the
+literature -- Gobatto et al. report a fault-injection-based soft-error
+assessment of Arm Cortex-M SoCs~\cite{gobatto2025cortexm} -- and is cited
+here; we did not integrate its device-specific cross-section into this
+project's SEU-rate model this cycle, which we note as future work rather
+than treat as resolved. Our clock-speed assumption (180~MHz) is cited to
 one real, flown CubeSat on-board-computer product family (EnduroSat OBC),
 applied uniformly to convert every algorithm's cited cycle count to
 seconds, even though the literature sources we cite for those cycle

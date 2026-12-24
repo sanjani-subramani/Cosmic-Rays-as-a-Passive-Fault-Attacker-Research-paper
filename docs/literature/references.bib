@@ -248,3 +248,90 @@
   url          = {https://arxiv.org/abs/2501.13894},
   note         = {Verified directly from the arXiv abstract page. Detects and mitigates radiation- and glitch-induced PERMANENT hardware faults on a satellite RISC-V processor using delay-based sensors plus software recompilation/partial FPGA reconfiguration, validated with a laser fault-injection rig; does not discuss cryptographic keys or signing at all. Positioned here as adjacent detection/mitigation work at the hardware layer, not a measurement of signing-key leakage, which this paper's own SEU model addresses instead}
 }
+
+% Seven IEEE Transactions references added 2026-12-24, each verified via
+% the Crossref API (title, author order, container-title, volume, issue,
+% page range, year, DOI all read directly from the Crossref JSON record,
+% not estimated or copied from a secondary listing).
+
+@article{pinto2023alphasat,
+  author  = {Pinto, M. and Poivey, C. and Gupta, V. and Pesce, A. and Poizat, M. and Vuolo, M. and Evans, H.},
+  title   = {Parametric Evaluation of the {SEE} Rate on the {SEU} and {SEL} Monitors Aboard the Alphasat Using the {IRPP} Model},
+  journal = {IEEE Transactions on Nuclear Science},
+  volume  = {70},
+  number  = {8},
+  pages   = {1821--1828},
+  year    = {2023},
+  doi     = {10.1109/TNS.2023.3239536},
+  note    = {Verified via Crossref (query.bibliographic match, exact title/author/volume/issue/page/DOI). Real, flown GEO in-flight SEU/SEL monitor data (Alphasat); we did not access the paper's own numeric rate figures (IEEE Xplore returned no content to our automated fetch), so we cite it as available real GEO flight data without claiming order-of-magnitude agreement with our modeled GEO rate -- see Section~\ref{sec:limitations}}
+}
+
+@article{gobatto2025cortexm,
+  author  = {Gobatto, L. and Benevenuti, F. and Possamai Bastos, R. and Added, N. and Alberton, S. and Macchione, E. and Aguiar, V. and Medina, N. and Kastensmidt, F. and Azambuja, J. R.},
+  title   = {Early Radiation-Induced Soft-Error Assessment of Arm {Cortex-M} {SoCs} Through Fault Injection},
+  journal = {IEEE Transactions on Device and Materials Reliability},
+  volume  = {25},
+  number  = {1},
+  pages   = {45--53},
+  year    = {2025},
+  doi     = {10.1109/TDMR.2024.3501193},
+  note    = {Verified via Crossref (exact title/author/volume/issue/page/DOI match). A real Arm Cortex-M soft-error characterization now exists in the literature; we did not integrate its device-specific cross-section into this project's risk model this cycle -- noted as future work (Section~\ref{sec:limitations})}
+}
+
+@article{hansen2007onorbit,
+  author  = {Hansen, D. L. and Jobe, K. and Whittington, J. and Shoga, M. and Sunderland, D. A.},
+  title   = {Correlation of Prediction to On-Orbit {SEU} Performance for a Commercial 0.25-$\mu$m {CMOS} {SRAM}},
+  journal = {IEEE Transactions on Nuclear Science},
+  volume  = {54},
+  number  = {6},
+  pages   = {2525--2533},
+  year    = {2007},
+  doi     = {10.1109/TNS.2007.908787},
+  note    = {Verified via WebSearch (title/author/venue/volume/issue/page/DOI); IEEE Xplore returned no content to our automated fetch, so we could not read the paper's own quantitative prediction-vs-flight comparison. Cited as available real on-orbit (GEO, DSP payload on 0.25-$\mu$m CMOS megagate ASICs) SEU data without claiming agreement with our modeled rate}
+}
+
+@article{harboesorensen2008proba2,
+  author  = {Harboe-S{\o}rensen, R. and Poivey, C. and Guerre, F.-X. and Roseng, A. and Lochon, F. and Berger, G. and Hajdas, W. and Virtanen, A. and Kettunen, H. and Duzellier, S.},
+  title   = {From the Reference {SEU} Monitor to the Technology Demonstration Module On-Board {PROBA-II}},
+  journal = {IEEE Transactions on Nuclear Science},
+  volume  = {55},
+  number  = {6},
+  pages   = {3082--3087},
+  year    = {2008},
+  doi     = {10.1109/TNS.2008.2006896},
+  note    = {Verified via Crossref (exact title/author-order/volume/issue/page/DOI match). PROBA-II's Technology Demonstration Module flew in an 800~km LEO polar orbit, not GEO; cited here as further real on-orbit SRAM SEU data supporting the claim that in-flight SEU measurements exist in the literature generally, alongside hansen2007onorbit, not as a second GEO data point}
+}
+
+@article{wang2025keccak,
+  author  = {Wang, Y. and Yu, J. and Qu, S. and Zhang, X. and Li, X. and Zhang, C. and Gu, D.},
+  title   = {Mind the Faulty {Keccak}: A Practical Fault Injection Attack Scheme Applied to All Phases of {ML-KEM} and {ML-DSA}},
+  journal = {IEEE Transactions on Information Forensics and Security},
+  volume  = {20},
+  pages   = {10035--10050},
+  year    = {2025},
+  doi     = {10.1109/TIFS.2025.3607242},
+  note    = {Verified via Crossref (exact title/author/volume/page/DOI match; container-title confirmed as IEEE Trans. Inform. Forensic Secur., i.e. this is the published TIFS journal article, not only the IACR ePrint preprint). Identified a further ML-DSA fault-attack vector (targeting the Keccak sponge construction shared by ML-KEM and ML-DSA) not implemented in this project's campaigns}
+}
+
+@article{li2023ecdsaroundcounter,
+  author  = {Li, H. and Chen, H. and Han, X. and Cao, W. and Zhu, X. and Jiang, H. and Wang, J.},
+  title   = {Easily Overlooked Vulnerability in Implementation: Practical Fault Attack on {ECDSA} Round Counter},
+  journal = {IEEE Transactions on Computer-Aided Design of Integrated Circuits and Systems},
+  volume  = {42},
+  number  = {8},
+  pages   = {2461--2474},
+  year    = {2023},
+  doi     = {10.1109/TCAD.2022.3231814},
+  note    = {Verified via Crossref (exact title/author/volume/issue/page/DOI match). Identified a further ECDSA fault-attack vector (targeting the scalar-multiplication round counter, recovering partial nonce bits for a lattice attack) distinct from the same-nonce-value precondition this project's own ECDSA campaign targets}
+}
+
+@article{hoffmann2021armory,
+  author  = {Hoffmann, M. and Schellenberg, F. and Paar, C.},
+  title   = {{ARMORY}: Fully Automated and Exhaustive Fault Simulation on {ARM-M} Binaries},
+  journal = {IEEE Transactions on Information Forensics and Security},
+  volume  = {16},
+  pages   = {1058--1073},
+  year    = {2021},
+  doi     = {10.1109/TIFS.2020.3027143},
+  note    = {Verified via WebSearch (title/author/venue/volume/page/DOI; also cross-confirmed via DBLP listing and the paper's own arXiv mirror, arXiv:2105.13769). Cited as precedent that exhaustive, emulator-based fault simulation on ARM-M binaries is an established, peer-reviewed methodology, supporting this project's own software-fault-injection approach}
+}

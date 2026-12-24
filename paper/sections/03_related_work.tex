@@ -112,8 +112,13 @@ precondition this paper, Sullivan et al., or Ryan et al. rely on.
 RSA-CRT Bellcore attack originates with Boneh, DeMillo, and
 Lipton~\cite{boneh2001bellcore} (Section~\ref{sec:background}); the ECDSA
 nonce-bias lattice attack we implement follows Naccache, Nguyen, Tunstall,
-and Whelan's hidden-number-problem construction~\cite{naccache2005experimenting};
-the deterministic-EdDSA same-nonce-value attack we implement is the root
+and Whelan's hidden-number-problem construction~\cite{naccache2005experimenting}.
+A further ECDSA fault vector exists that our own campaign does not
+target: Li et al.\ attack the scalar-multiplication round counter
+directly, recovering partial nonce bits for a lattice attack under a
+precondition distinct from the same-nonce-value bias our campaign
+measures~\cite{li2023ecdsaroundcounter}. The
+deterministic-EdDSA same-nonce-value attack we implement is the root
 cause documented by Romailler and Pelissier~\cite{romailler2017eddsa}, with
 related independent confirmations by Samwel et al.\ on a WolfSSL
 implementation~\cite{samwel2018wolfssl} and a lattice-based generalization
@@ -126,8 +131,12 @@ actually produce (Section~\ref{sec:methodology}): correction-fault attacks
 on randomized Dilithium~\cite{krahmer2024correction}, a single-trace
 attack on hedged Dilithium~\cite{jendral2024single}, a public-coefficient
 differential fault attack on ML-DSA and
-HAETAE~\cite{shin2026publiccoeff}, and direct signature forgery via a
-single fault~\cite{bauer2025forging}. ML-DSA-44 itself is standardized as
+HAETAE~\cite{shin2026publiccoeff}, direct signature forgery via a
+single fault~\cite{bauer2025forging}, and a practical fault injection
+scheme targeting the Keccak sponge construction shared by ML-KEM and
+ML-DSA across all phases of signing, rather than the masking-vector
+precondition our own campaign
+targets~\cite{wang2025keccak}. ML-DSA-44 itself is standardized as
 FIPS~204~\cite{nist2024fips204}.
 
 \textbf{Novelty verdict.} Within the literature our Phase~1 search located
