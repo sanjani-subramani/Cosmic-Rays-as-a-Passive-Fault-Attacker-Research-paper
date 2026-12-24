@@ -1,0 +1,106 @@
+\section{Limitations}
+\label{sec:limitations}
+
+We list every limitation and NOT-FOUND item this project encountered,
+consolidated from \texttt{docs/notes/phase2\_taskEF\_summary.md} and
+\texttt{docs/notes/phase2\_final\_summary.md}, so that every number in
+Section~\ref{sec:results} is read together with the assumption or gap
+behind it.
+
+\textbf{Software fault injection is not a hardware or irradiation test.}
+Every result in this paper comes from injecting single-bit faults into
+two CPU emulators (Unicorn and QEMU-ARM), not a physical fault-injection
+rig (voltage/clock glitching, electromagnetic pulse, laser) or a real
+radiation-beam test facility. Section~\ref{sec:crosscheck}'s two-emulator
+agreement is this project's stated substitute for hardware validation,
+not equivalent to it: neither emulator models cycle-accurate timing, real
+SRAM multi-bit-upset physical patterns, ECC/parity hardware behavior, or
+analog effects.
+
+\textbf{GEO and lunar SEU rates are modeled, not measured.} Our LEO rate
+is a real measured in-orbit figure (solid-state recorder upset logs); our
+GEO and lunar rates come from the SPENVIS space-environment modeling
+tool's default example device and radiation models, not from in-orbit
+measurement. No published measured GEO or lunar SEU rate was found in
+our literature search (rows \texttt{GEO\_MEASURED}, \texttt{LUNAR\_MEASURED}
+in \texttt{data/radiation/seu\_rates.csv} are both explicitly NOT FOUND).
+Both modeled rates are reported as single points with no stated
+uncertainty range, unlike LEO's low/typical/high measured range.
+
+\textbf{One representative device, not a specific flight part.} No real
+SRAM bit-cell cross-section for an ARM Cortex-M-class part was found
+(\texttt{CORTEXM\_XSECTION} row, NOT FOUND); SPENVIS's modeled rates use
+its own default example device, not a part this project chose or
+verified independently. Our clock-speed assumption (180~MHz) is cited to
+one real, flown CubeSat on-board-computer product family (EnduroSat OBC),
+applied uniformly to convert every algorithm's cited cycle count to
+seconds, even though the literature sources we cite for those cycle
+counts ran on different boards at different clock speeds (120/168~MHz);
+this cross-source clock inconsistency is real and unresolved, though small
+(under $1.5\times$) next to the model's other order-of-magnitude
+uncertainties.
+
+\textbf{The RSA-2048/ECDSA-P256 timing citation is weaker than the
+others.} The Mbed TLS benchmark-example source for our cited RSA-2048 and
+ECDSA-P256 signing times states its numbers as illustrative ``example
+output'' in a documentation README, with no board clock speed or library
+version confirmed on the page itself, and an explicit ``indicative only''
+caveat~\cite{mbedtls_benchmark_readme}; it is used anyway as the best
+figure located, with this caveat stated plainly rather than hidden.
+
+\textbf{Register-focused fault model.} Our fault model injects into a
+CPU register or a bounded stack-memory window, chosen uniformly at random
+across the whole signing operation; it does not model every possible
+physical SEU location (e.g., instruction-fetch corruption, control-flow
+corruption, multi-bit upsets, or faults in non-stack heap/global memory),
+and the register-vs-memory split we observe (Section~\ref{sec:rq3}) is
+itself an artifact of each compiled binary's specific register allocation
+and stack layout, not a universal property of the algorithm.
+
+\textbf{$b_{\mathrm{bits}}$, $N_{\mathrm{sign}}$/year, and ECDSA's natural
+bias rate are stated assumptions, not measurements.} $b_{\mathrm{bits}}$
+(the live sensitive state during one signing operation) is this project's
+own engineering estimate, not a cited or measured figure. No published
+figure for a satellite's on-board signature-generation rate was found
+(\texttt{data/workload/workload.csv} row W5, NOT FOUND); our
+low/typical/high range is an explicitly labeled assumption, not evidence.
+ECDSA's K-biased lattice-attack model (Section~\ref{sec:rq1}) is evaluated
+only under a \emph{targeted}-fault scenario, because our random-fault
+campaigns measured zero naturally nonce-biased signatures -- there is no
+measured natural rate for that specific precondition to plug into a
+Poisson risk model instead.
+
+\textbf{ML-DSA-44's exploitability remains unmeasured.} Our ML-DSA-44
+attack implementation (Section~\ref{sec:background}) requires decoding
+the challenge seed and response vector out of ML-DSA-44's packed FIPS~204
+signature format, which we did not implement. We report this as NOT
+MEASURABLE everywhere it applies (Tables~\ref{tab:primary}
+and~\ref{tab:banded}) rather than report an estimated or implied number.
+
+\textbf{RSA-CRT's exploit rate is measured on a reduced-size key.} Our
+measured $P(\text{invalid}\mid\text{fault})$ and
+$P(\text{exploit}\mid\text{invalid})$ for RSA-CRT (Table~\ref{tab:primary})
+come from a deliberately reduced-size (15-bit prime) demonstration key, a
+scope limitation carried from Phase~1, while $t_{\mathrm{sign}}$ and
+$b_{\mathrm{bits}}$ for RSA-CRT in our risk model use real RSA-2048
+figures. We believe the exploit-rate proxy is reasonable, since the
+Bellcore attack's correctness does not depend on modulus size, but this
+mixing of toy-key measurements with real-key timing/exposure assumptions
+is a real methodological choice, stated here rather than left implicit.
+
+\textbf{ECDSA/Ed25519/ML-DSA ran as ARM-Linux processes, not bare-metal.}
+As stated in Section~\ref{sec:targets}, only RSA-CRT was ported to both a
+bare-metal Cortex-M build and an ARM-Linux build; the other three schemes'
+full upstream cryptographic libraries were judged too large to port to a
+freestanding, libc-free Cortex-M target in this project's scope, so their
+fault campaigns ran under QEMU-ARM Linux user-mode emulation -- a real
+difference from a typical satellite's bare-metal or RTOS execution
+environment.
+
+\textbf{Literature search coverage.} Our novelty verdict
+(Section~\ref{sec:related-work}) is bounded by what our search tools could
+reach: IEEE Xplore, the ACM Digital Library, and Google Scholar were not
+searched directly; six ML-DSA/Dilithium ePrint papers were read only at
+the metadata level; and the full NDSS SpaceSec 2023--2026 programs were
+not enumerated. A manual database sweep is recommended before any venue
+submission.
