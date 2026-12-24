@@ -1,0 +1,122 @@
+\begin{abstract}
+A single-event upset (SEU) -- a bit flip caused by a cosmic ray or trapped-belt
+particle striking a memory cell or register -- is a routine occurrence in
+spacecraft electronics. If such an upset happens while a satellite is
+computing a digital signature, the resulting faulty signature can, in
+several widely deployed schemes, reveal the signer's private key to anyone
+who simply observes the signed message: no active attack, physical access,
+or side channel is required, only passive monitoring of what the satellite
+already broadcasts. This paper quantifies that risk for four signature
+schemes relevant to satellite use (RSA-CRT, ECDSA P-256, Ed25519, and
+ML-DSA-44) using a real, reproducible single-bit fault-injection harness
+built on two independent CPU emulators (Unicorn and QEMU-ARM), real
+cryptographic implementations (Mbed TLS, libsodium, PQClean), and
+previously published key-recovery attacks that we re-implemented and
+validated against our own campaigns. We find RSA-CRT highly exploitable
+given that a fault actually occurs during signing (19.3\% of such faults,
+95\% CI [18.8\%, 19.6\%], measured over 2{,}000 trials); ECDSA requires
+accumulating several nonce-biased faulty signatures via a lattice attack;
+Ed25519 measured 0 exploitable outcomes among 200 real random-fault trials
+in our campaign; and ML-DSA-44's exploitability under our random-fault
+campaign is NOT MEASURABLE, owing to a signature-decoding gap we state
+plainly rather than estimate. Combining these measured, per-fault
+exploitability rates with published (LEO) and modeled (GEO, lunar) SEU
+rates, we report the expected rate of key-leaking signatures per year as a
+labeled, assumption-dependent scenario band, leading always with the
+assumption-light per-fault number. We further measure, not assume, the
+residual exploitability and overhead of three countermeasures
+(verify-before-release, redundant computation, simulated ECC memory) and
+confirm that randomized (``hedged'') signing structurally defeats the
+deterministic-retransmission precondition these attacks require. All
+experiments are software fault injection on emulated ARM Cortex-M
+hardware, not a physical radiation or hardware fault-injection test; our
+GEO and lunar SEU rates are tool-modeled, not measured; and our absolute
+risk figures assume one representative device and clock-speed, not a
+specific flight-qualified part.
+\end{abstract}
+
+\begin{IEEEkeywords}
+fault attacks, single-event upset, digital signatures, RSA-CRT, ECDSA, EdDSA, ML-DSA, satellite security, passive cryptanalysis
+\end{IEEEkeywords}
+
+\section{Introduction}
+
+Digital signatures are how a satellite proves that a piece of telemetry,
+an image, or a command acknowledgment really came from it. The private
+signing key that makes this possible must survive, unexposed, for the
+spacecraft's entire operational life -- often a decade or more, much of it
+spent in an ionizing-radiation environment that routine terrestrial
+hardware never experiences. Radiation does not need to corrupt the key
+itself to expose it: a large body of fault-attack cryptanalysis, starting
+with Boneh, DeMillo, and Lipton's observation that a single faulty
+RSA-CRT signature reveals the factorization of the modulus~\cite{boneh2001bellcore},
+shows that a single transient error \emph{during} signature computation
+can be enough. Crucially, several of these attacks require nothing from
+the attacker but the ability to observe a signed message that the device
+would have sent anyway -- a wholly passive threat model. This is not a
+theoretical concern: Sullivan et al.\ found and exploited naturally
+occurring faulty RSA signatures among real-world TLS servers~\cite{sullivan2022openfault},
+and Ryan et al.\ did the same at larger scale for SSH host keys, recovering
+189 real private keys from 4{,}962 naturally faulty signatures observed
+across more than a billion real-world RSA signatures~\cite{ryan2023passivessh}.
+
+Satellites differ from those Earth-bound studies in a way that matters for
+risk, not just for mechanism: they experience single-event upset rates
+many orders of magnitude higher than ground-level cosmic-ray flux,
+rising further with altitude and with distance from Earth's
+magnetosphere~\cite{thummala2026spaceunique}. If a naturally occurring
+fault can already leak keys at measurable rates on Earth, a quantitative
+answer for the radiation environment a signing satellite actually operates
+in is a natural and, to our knowledge, previously unanswered question. The
+closest prior work, Feretzakis and Papaspyridis's study of ML-DSA-44 fault
+limits, explicitly states that its counts of recoverable keys ``are not
+mission rates,'' since computing a mission rate would require the orbit's
+radiation environment, the device's upset response, and the signing
+exposure time together -- precisely the composition this paper performs
+(Section~\ref{sec:related-work}).
+
+\textbf{Research questions.} We ask three questions. \textbf{RQ1}: given
+that a single random bit flip occurs somewhere in memory or a register
+during one signing operation, which signature schemes leak the private
+key, and from where in the computation? \textbf{RQ2}: combining a
+measured per-fault exploitability with a satellite's actual radiation
+environment and signing workload, what is the expected probability of a
+key-leaking signature over a representative LEO, GEO, or lunar mission?
+\textbf{RQ3}: what do standard countermeasures (verify-before-release,
+redundant computation, ECC-protected memory, randomized signing) actually
+cost, and how much residual risk do they leave, measured rather than
+assumed?
+
+\textbf{Contributions.} We build a software-only, reproducible
+fault-injection harness spanning two independent CPU emulators (a
+bare-metal Unicorn harness and a QEMU-ARM + \texttt{gdb} harness running
+real Linux binaries) and four real cryptographic implementations, and use
+it to: (1) measure, not assume, the per-fault exploitability of RSA-CRT,
+ECDSA P-256, Ed25519, and ML-DSA-44 under both a narrow (Task C) and a
+widened, whole-function (Task C2) random single-bit fault model, including
+an explicit disclosure of what could not be measured (ML-DSA-44's packed
+FIPS~204 signature format); (2) cross-check our two emulators against each
+other on the same algorithm and explain, rather than paper over, the one
+statistically significant disagreement we found, which traces to a real
+compiler/ABI difference in where a live intermediate value is spilled to
+memory, not an emulator defect; (3) build a risk model that reports the
+assumption-light, per-fault exploitability as the primary quantity and
+reports annual and mission-exposure probabilities only as an explicitly
+labeled, assumption-dependent scenario band across the orbit's SEU rate
+and the satellite's signing workload; and (4) measure, not assume, the
+residual exploitability and overhead of three concrete countermeasures,
+and separately confirm that randomized signing defeats the
+deterministic-retransmission precondition the ECDSA and EdDSA/ML-DSA
+attacks we study depend on.
+
+\textbf{Scope, stated plainly.} Every result in this paper comes from
+software fault injection on two CPU emulators, not a physical hardware
+fault-injection rig or an irradiation beam test; our GEO and lunar
+single-event-upset rates are produced by a space-environment modeling tool
+(SPENVIS), not measured in orbit, while our LEO rate is a real measured
+in-orbit figure; and our absolute per-year risk figures assume one
+representative satellite on-board computer and clock speed, not a
+specific flight-qualified part. Every number in this paper is read
+directly from a committed result file produced by code in this project's
+repository; where a figure could not be measured or found, we say so
+explicitly rather than estimate it.

@@ -128,3 +128,93 @@
   month       = aug,
   doi         = {10.6028/NIST.FIPS.204}
 }
+
+% --- Phase 2/3 additions: attack-method and data-source citations used by
+% the implemented attacks (attacks/*.py) and the risk model
+% (analysis/risk_model.py). Verified 2026-12-24 (title/authors/year/venue
+% opened at the URL/DOI given), same standard as the Phase 1 block above.
+
+@inproceedings{naccache2005experimenting,
+  author    = {Naccache, David and Nguyen, Phong Q. and Tunstall, Michael and Whelan, Claire},
+  title     = {Experimenting with Faults, Lattices and the {DSA}},
+  booktitle = {Public Key Cryptography -- PKC 2005},
+  series    = {Lecture Notes in Computer Science},
+  volume    = {3386},
+  pages     = {16--28},
+  year      = {2005},
+  doi       = {10.1007/978-3-540-30580-4_2}
+}
+
+@article{bruinderink2018differential,
+  author  = {{Groot Bruinderink}, Leon and Pessl, Peter},
+  title   = {Differential Fault Attacks on Deterministic Lattice Signatures},
+  journal = {IACR Transactions on Cryptographic Hardware and Embedded Systems},
+  volume  = {2018},
+  number  = {3},
+  pages   = {21--43},
+  year    = {2018},
+  doi     = {10.13154/tches.v2018.i3.21-43}
+}
+
+@misc{ladbury2013ssr,
+  author       = {Ladbury, Raymond L.},
+  title        = {Lessons Learned from Radiation Induced Effects on Solid State Recorders and Memories},
+  howpublished = {NASA Electronic Parts and Packaging (NEPP) Program report},
+  year         = {2013},
+  url          = {https://nepp.nasa.gov/files/24662/Ladbury_2013_n224_SSR\%20Update.pdf},
+  note         = {In-orbit SEU rate data for the RXTE spacecraft's solid-state recorder; used here as a MEASURED LEO SEU rate}
+}
+
+@inproceedings{bentoutou2008alsat1,
+  author    = {Bentoutou, Yousseff},
+  title     = {A Real Time EDAC Strategy for Alsat-1 On-Board Computer},
+  booktitle = {2008 IEEE Nuclear Science Symposium Conference Record},
+  year      = {2008},
+  doi       = {10.1109/NSSMIC.2008.4774882},
+  note      = {Abstract only (paywalled); used here as a MEASURED LEO SEU rate}
+}
+
+@misc{spenvis_tool,
+  author       = {{ESA Space Environment Information System (SPENVIS)}},
+  title        = {Short-term {SEU} rates tool output},
+  howpublished = {Online tool},
+  year         = {2026},
+  url          = {https://www.spenvis.oma.be},
+  note         = {Used here as a MODELED (not measured) GEO/lunar SEU rate; default example device, ISO-15390 GCR + Bendel proton model, run 2026-12-23}
+}
+
+@inproceedings{owens2023ed25519,
+  author    = {Owens, Daniel and {El Khatib}, Rabih and Bisheh-Niasar, Mojtaba and Azarderakhsh, Reza and Mozaffari Kermani, Mehran},
+  title     = {Efficient and Side-Channel Resistant {Ed25519} on {ARM} {Cortex-M4}},
+  booktitle = {Proc. SSH-SoC Workshop, Design Automation Conference (DAC)},
+  year      = {2023},
+  url       = {https://www.fau.edu/engineering/fau-rings/publications/efficient-and-side-channel-resistant-ed25519-on-arm-cortex-m4},
+  note      = {A journal version also appeared in IEEE Trans. Circuits and Systems I, June 2024; cycle counts (sign: 240{,}000 cycles) are for an ASSEMBLY-OPTIMIZED implementation, a lower bound vs. this project's unoptimized libsodium ref10 target}
+}
+
+@misc{wolfssl2025mldsabench,
+  author       = {{wolfSSL Inc.}},
+  title        = {Updated Post-Quantum Benchmarks for {ML-KEM} and {ML-DSA} on {STM32}},
+  howpublished = {Company blog post},
+  year         = {2025},
+  url          = {https://www.wolfssl.com/updated-post-quantum-benchmarks-for-ml-kem-and-ml-dsa-on-stm32/},
+  note         = {STM32 NUCLEO-F439ZI, ARM Cortex-M4 @ 168 MHz; ML-DSA-44 sign avg 60.333 ms, unoptimized C (no assembly) per the post's own text}
+}
+
+@misc{mbedtls_benchmark_readme,
+  author       = {{ARM Mbed TLS project}},
+  title        = {mbed TLS Benchmark Example README},
+  howpublished = {Source repository README (Android source mirror, commit 11999bb72)},
+  year         = {2024},
+  url          = {https://android.googlesource.com/platform/external/mbedtls/+/11999bb72/yotta/data/example-benchmark/README.md},
+  note         = {RSA-2048 private op 1349 ms, ECDSA-secp256r1 sign 387 ms, on an FRDM-K64F board; figures are presented in the README as illustrative "example output," with no board clock speed stated and an explicit "indicative only" caveat -- a weaker citation than the others, used anyway with this caveat stated}
+}
+
+@misc{endurosat_obc,
+  author       = {{EnduroSat}},
+  title        = {{OBC} (On-Board Computer)},
+  howpublished = {Commercial product page, satsearch.co},
+  year         = {2026},
+  url          = {https://satsearch.co/products/endurosat-onboard-computer},
+  note         = {Real flown CubeSat OBC, ARM Cortex-M4, clock speed up to 180 MHz; used as this project's single clock-speed assumption for converting cited cycle counts to seconds}
+}
