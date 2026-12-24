@@ -39,6 +39,27 @@ exploit mitigations make firmware more or less robust to bit flips in
 general; it does not analyze signature generation or signing-key leakage
 at all.
 
+\textbf{Resilience and detection work, adjacent but not overlapping.} ESA's
+Cryptographic ICE Cube (CryptIC) flew a Raspberry Pi Zero to the ISS for
+22 months and tested two approaches to \emph{surviving} radiation-induced
+key corruption -- automatic re-keying on corruption detection, and
+redundant key copies held in reconfigurable FPGA tiles -- reporting that
+``encryption-disrupting events took place only every three months or
+so,'' with final key-resilience results still under analysis at
+publication~\cite{esa2021cryptic}. Khojasteh Dana, Khalaj Monfared, and
+Tajik's \emph{Logical Maneuvers} detects and mitigates radiation- and
+glitch-induced \emph{permanent} hardware faults on a satellite RISC-V
+processor using delay-based sensors and software recompilation/partial
+FPGA reconfiguration, validated with a laser fault-injection
+rig~\cite{dana2025logicalmaneuvers}. Both are real, measured space-fault
+studies, but neither asks this paper's question: CryptIC asks whether a
+key can be kept \emph{working} after a bit flip, and Logical Maneuvers
+asks whether a permanent hardware fault can be \emph{detected and
+recovered from} at the hardware layer: neither quantifies whether a
+single \emph{transient} bit flip during one signature computation
+\emph{leaks} that signature's private key to a passive observer, which is
+this paper's question.
+
 \textbf{The nearest technical neighbor.} Feretzakis and Papaspyridis study
 ML-DSA-44 signing on emulated RV32IMC and Cortex-M3 cores under a single
 random-fault model, comparing direct publication, private staging, and a
