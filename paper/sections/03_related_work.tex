@@ -1,0 +1,104 @@
+\section{Related Work}
+\label{sec:related-work}
+
+This section is drawn from the project's Phase~1 literature review
+(\texttt{docs/literature/related\_work.md}), which documents the exact
+search queries run and verifies every cited paper's title, authors, year,
+and venue directly against its publisher, proceedings, arXiv, or ePrint
+page (or marks it ``abstract only'' / ``snippet only'' where full text was
+not accessible).
+
+\textbf{Passive exploitation of naturally occurring signature faults on
+Earth.} Sullivan, Sippe, Heninger, and Wustrow measured naturally
+occurring faulty RSA signatures across historical and active Internet-wide
+TLS scans and recovered private keys from a small number of real hosts,
+using only passive observation of each server's own
+traffic~\cite{sullivan2022openfault}. Ryan, He, Sullivan, and Heninger
+extended this to SSH host keys at much larger scale: across
+1{,}248{,}108{,}063 real RSA signatures collected in an internet-wide
+scan, 593{,}671 failed to validate, and a lattice-based extension of the
+Bellcore attack recovered 189 unique private keys from 4{,}962 of those
+faulty signatures~\cite{ryan2023passivessh}. Both papers establish, on
+real infrastructure, that the passive-observer threat model this paper
+adopts is not merely theoretical. Neither paper, however, addresses a
+satellite or any radiation-specific fault source: both attribute most of
+their observed faults to specific vendor hardware/firmware defects, and
+neither computes an upset-rate-driven risk model. This paper's
+Section~\ref{sec:results} directly compares our modeled per-signature
+exploit rate in each orbit against Ryan et al.'s measured Earth rate.
+
+\textbf{Radiation fault injection on satellite firmware.} Willbold et al.'s
+Space RADSIM performs binary-agnostic bit-flip fault injection across 381
+small-satellite firmware designs (more than $2.1\times10^{10}$ faults) to
+measure how exploit-mitigation techniques (CFI, stack protection, and
+similar) change a firmware's robustness to cosmic-radiation-induced
+upsets~\cite{willbold2025radsim}. This is the closest prior work in
+\emph{method} (binary-level radiation fault injection on satellite
+software) but a different \emph{question}: Space RADSIM asks whether
+exploit mitigations make firmware more or less robust to bit flips in
+general; it does not analyze signature generation or signing-key leakage
+at all.
+
+\textbf{The nearest technical neighbor.} Feretzakis and Papaspyridis study
+ML-DSA-44 signing on emulated RV32IMC and Cortex-M3 cores under a single
+random-fault model, comparing direct publication, private staging, and a
+proposed key-bound masked-release scheme; they recover the secret vector
+$s_1$ in all 800 trials under direct/private-staging publication and 0/400
+under their hardened release decision~\cite{feretzakis2026faultlimits}.
+Critically, their own paper states explicitly that ``no radiation exposure
+or physical memory layout was measured'' and that their fault counts
+``are not mission rates,'' since a mission rate would require composing
+the orbit's radiation environment, the device's upset response, and the
+signing exposure time -- exactly the composition this paper's
+Section~\ref{sec:methodology} performs. Their study is also limited to
+ML-DSA-44 alone, with no RSA, ECDSA, or EdDSA comparison, and uses no
+orbit-specific SEU rate.
+
+\textbf{Space cybersecurity positioning.} Thummala, Rice, and Falco argue
+that space systems' cybersecurity is categorically different from
+terrestrial systems, and include a qualitative table of SEU effects on
+cryptographic state (key-bit flips, key-index flips, authentication-policy
+flag corruption, nonce-counter corruption) as motivating
+examples~\cite{thummala2026spaceunique}. The paper is a position piece: it
+contains no experiment, no fault campaign, and no rate quantification. An
+undated presentation by Gutmann makes a similar qualitative point --
+that faults during cryptographic computation, not just faults in stored
+key material, can leak keys, and that elliptic-curve schemes are
+particularly susceptible -- again without measurement~\cite{gutmann_radiation}.
+
+\textbf{Fault attacks on the specific schemes this paper implements.} The
+RSA-CRT Bellcore attack originates with Boneh, DeMillo, and
+Lipton~\cite{boneh2001bellcore} (Section~\ref{sec:background}); the ECDSA
+nonce-bias lattice attack we implement follows Naccache, Nguyen, Tunstall,
+and Whelan's hidden-number-problem construction~\cite{naccache2005experimenting};
+the deterministic-EdDSA same-nonce-value attack we implement is the root
+cause documented by Romailler and Pelissier~\cite{romailler2017eddsa}, with
+related independent confirmations by Samwel et al.\ on a WolfSSL
+implementation~\cite{samwel2018wolfssl} and a lattice-based generalization
+by Cao et al.~\cite{cao2020latticefault}; and the ML-DSA/Dilithium
+masking-vector-reuse attack we implement follows Groot Bruinderink and
+Pessl~\cite{bruinderink2018differential}. Several further ML-DSA/Dilithium
+fault attacks were identified in our search but not implemented, since
+they target different fault preconditions than the ones our campaigns
+actually produce (Section~\ref{sec:methodology}): correction-fault attacks
+on randomized Dilithium~\cite{krahmer2024correction}, a single-trace
+attack on hedged Dilithium~\cite{jendral2024single}, a public-coefficient
+differential fault attack on ML-DSA and
+HAETAE~\cite{shin2026publiccoeff}, and direct signature forgery via a
+single fault~\cite{bauer2025forging}. ML-DSA-44 itself is standardized as
+FIPS~204~\cite{nist2024fips204}.
+
+\textbf{Novelty verdict.} Within the literature our Phase~1 search located
+and opened, no prior work measures radiation-induced signing-key leakage
+for satellites: the two passive-fault-exploitation papers measure
+Earth-based infrastructure with no orbit or radiation model
+\cite{sullivan2022openfault,ryan2023passivessh}; the one radiation
+fault-injection study of satellite firmware does not analyze signing at
+all~\cite{willbold2025radsim}; and the nearest technical neighbor
+explicitly disclaims computing a mission rate~\cite{feretzakis2026faultlimits}.
+This verdict is bounded by the limits of our own search: IEEE Xplore, the
+ACM Digital Library, and Google Scholar were not searched directly (not
+scriptable from our environment without authenticated logins), six
+ML-DSA/Dilithium ePrint papers were read only at the metadata level, and
+the full NDSS SpaceSec 2023--2026 programs were not enumerated; a manual
+database sweep is recommended before any venue submission.
