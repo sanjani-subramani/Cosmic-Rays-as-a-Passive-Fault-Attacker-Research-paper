@@ -64,9 +64,35 @@ def wilson_ci(successes, n, z=1.96):
     return (max(0.0, center - half), min(1.0, center + half))
 
 
+def wilson_one_sided_upper(successes, n, z=1.645):
+    """One-sided 95% upper confidence bound (Wilson score, z=1.645)."""
+    if n == 0:
+        return float("nan")
+    p = successes / n
+    denom = 1 + z * z / n
+    center = (p + z * z / (2 * n)) / denom
+    half = (z * math.sqrt(p * (1 - p) / n + z * z / (4 * n * n))) / denom
+    return min(1.0, center + half)
+
+
 def primary_quantity():
     """Per-signature (per-fault) exploitable probability, assumption-light:
-    needs only the two measured campaign conditional probabilities."""
+    needs only the two measured campaign conditional probabilities.
+
+    Reviewer fix (2026-12-24): the headline P(exploit|fault) CI is now the
+    UNCONDITIONAL Wilson interval on the exploitable count taken directly
+    over the full fault-trial space (successes = pex['s'], n = pin['n'],
+    i.e. the total number of real fault trials run for that algorithm,
+    not just the smaller number of trials that happened to come back
+    invalid). The previous approach held n_invalid fixed and only
+    propagated the CI on P(exploit|invalid), which understates sampling
+    uncertainty by ignoring variance in P(invalid|fault) itself; it is
+    kept below as ci95_low_conditional/ci95_high_conditional for
+    transparency, clearly labeled as conditional on the observed invalid
+    count. A one-sided 95% upper bound (same unconditional basis) is also
+    reported, since RSA-CRT, ECDSA and Ed25519 CAN hit their outcome at a
+    count of 0 (no exploitable signature observed), where a one-sided
+    bound is the more informative, honest statistic."""
     p_invalid = RM.p_released_invalid_given_fault()
     p_exploit = RM.p_exploitable_given_released_invalid()
     rows = []
@@ -79,24 +105,36 @@ def primary_quantity():
                 "n_fault_trials": pin["n"],
                 "p_exploitable_given_released_invalid": "NOT_MEASURABLE",
                 "p_exploitable_given_fault": "NOT_MEASURABLE",
-                "ci95_low": "", "ci95_high": "",
+                "ci95_low_unconditional": "", "ci95_high_unconditional": "",
+                "one_sided_upper95_unconditional": "",
+                "ci95_low_conditional": "", "ci95_high_conditional": "",
                 "notes": pex["source"],
             })
             continue
         per_fault = pin["p"] * pex["p"]
-        # Propagate the released-invalid CI as an approximate bound (the
-        # dominant source of sampling uncertainty here is the smaller of
-        # the two measured counts, pex).
-        ci = wilson_ci(pex["s"], pex["n"])
+        # UNCONDITIONAL: treat the whole fault-trial count as one binomial
+        # directly on the exploitable outcome (the honest, reviewer-
+        # requested fix).
+        ci_unc = wilson_ci(pex["s"], pin["n"])
+        one_sided_unc = wilson_one_sided_upper(pex["s"], pin["n"])
+        # CONDITIONAL (previous approach, kept for transparency): CI on
+        # P(exploit|invalid) rescaled by the point estimate of
+        # P(invalid|fault), i.e. holds n_invalid fixed at its observed
+        # value.
+        ci_cond = wilson_ci(pex["s"], pex["n"])
         rows.append({
             "algorithm": algo,
             "p_released_invalid_given_fault": pin["p"],
             "n_fault_trials": pin["n"],
             "p_exploitable_given_released_invalid": pex["p"],
             "p_exploitable_given_fault": per_fault,
-            "ci95_low": pin["p"] * ci[0],
-            "ci95_high": pin["p"] * ci[1],
-            "notes": f"measured {pex['s']}/{pex['n']} exploitable among released-invalid signatures; "
+            "ci95_low_unconditional": ci_unc[0],
+            "ci95_high_unconditional": ci_unc[1],
+            "one_sided_upper95_unconditional": one_sided_unc,
+            "ci95_low_conditional": pin["p"] * ci_cond[0],
+            "ci95_high_conditional": pin["p"] * ci_cond[1],
+            "notes": f"measured {pex['s']}/{pex['n']} exploitable among released-invalid signatures "
+                     f"({pex['s']}/{pin['n']} exploitable among all real fault trials); "
                      f"{pex['source']}",
         })
     out_path = os.path.join(ROOT, "results", "risk_primary.csv")

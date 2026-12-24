@@ -7,10 +7,11 @@ implementations, and used it to answer three questions about
 radiation-induced signing-key leakage on satellites that, to the extent
 of our literature search, no prior work has quantified together. Given
 that a single-bit fault occurs during signing, RSA-CRT is highly
-exploitable (19.3\%, 95\% CI [18.8\%, 19.6\%]); ECDSA is exploitable only
+exploitable (19.3\%, 95\% CI [17.6\%, 21.1\%]); ECDSA is exploitable only
 after accumulating several nonce-biased faulty signatures via a lattice
 attack, under an explicitly stated targeted-fault assumption; Ed25519
-measured zero exploitable outcomes in our real random-fault campaigns;
+measured zero exploitable outcomes in our real random-fault campaigns
+(one-sided 95\% upper bound 1.3\%, not immunity);
 and ML-DSA-44's exploitability remains NOT MEASURABLE, owing to a
 signature-decoding gap we report rather than paper over. Composing these
 measured, per-fault numbers with a real measured LEO SEU rate and

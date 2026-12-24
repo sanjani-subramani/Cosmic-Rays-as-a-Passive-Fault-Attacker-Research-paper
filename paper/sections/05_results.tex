@@ -27,28 +27,46 @@ Section~\ref{sec:rq2} as a labeled band).
 Algorithm & $P(\text{invalid}\mid\text{fault})$ & $P(\text{exploit}\mid\text{invalid})$ & $P(\text{exploit}\mid\text{fault})$ \\
 \midrule
 RSA-CRT  & 20.1\% & 96.3\% & \textbf{19.3\%} \\
-         & \multicolumn{3}{l}{\scriptsize (386/401 invalid; 95\% CI on $P(\text{exploit}\mid\text{fault})$: [18.8\%, 19.6\%])} \\
-ECDSA    & 2.0\%  & 0.0\% & 0.0\% \\
-         & \multicolumn{3}{l}{\scriptsize (0/8 invalid; same-$r$/direct precondition only -- see K-biased model below)} \\
-Ed25519  & 20.0\% & 0.0\% & 0.0\% \\
-         & \multicolumn{3}{l}{\scriptsize (0/40 invalid; 95\% CI upper bound 1.8\%)} \\
+         & \multicolumn{3}{l}{\scriptsize (386/401 invalid, 386/2{,}000 of all fault trials; 95\% CI [17.6\%, 21.1\%])} \\
+ECDSA    & 2.0\%  & 0.0\% & 0.0\%$^\dagger$ \\
+         & \multicolumn{3}{l}{\scriptsize (0/8 invalid, 0/400 of all fault trials; one-sided 95\% upper bound 0.7\%)} \\
+         & \multicolumn{3}{l}{\scriptsize (same-$r$/direct precondition only -- see K-biased model below)} \\
+Ed25519  & 20.0\% & 0.0\% & 0.0\%$^\dagger$ \\
+         & \multicolumn{3}{l}{\scriptsize (0/40 invalid, 0/200 of all fault trials; one-sided 95\% upper bound 1.3\%)} \\
 ML-DSA-44 & 13.0\% & \textbf{NOT MEASURABLE} & \textbf{NOT MEASURABLE} \\
          & \multicolumn{3}{l}{\scriptsize (packed FIPS 204 signature decoding not implemented)} \\
 \bottomrule
 \end{tabular}
+\vspace{2pt}
+
+{\scriptsize $^\dagger$0.0\% is the observed count in this campaign, not a
+claim of immunity: with zero exploitable outcomes the one-sided 95\%
+upper bound (reported above) is the informative statistic, and a larger
+campaign could still observe a nonzero rate.}
 \end{table}
 
 RSA-CRT is, given that a fault occurs, exploitable in roughly one in five
-cases (19.3\%, 95\% CI [18.8\%, 19.6\%], $n=2{,}000$ real whole-function
+cases (19.3\%, 95\% CI [17.6\%, 21.1\%], $n=2{,}000$ real whole-function
 Unicorn trials, \texttt{results/raw/task\_c2a\_rsa\_campaign.csv}) -- the
 Bellcore precondition (one CRT branch corrupted, the other correct) is
-common under a whole-operation random fault. ECDSA and Ed25519 both
+common under a whole-operation random fault. This CI is the Wilson
+interval on the full 2,000-trial count directly (386 exploitable
+outcomes out of all 2,000 fault trials), not a bound that treats the 401
+observed invalid signatures as a fixed, known denominator; a CI
+conditioned on that observed invalid count is narrower
+([18.8\%, 19.6\%]) but understates sampling uncertainty by ignoring
+variance in how many trials come back invalid in the first place
+(\texttt{results/risk\_primary.csv} reports both). ECDSA and Ed25519 both
 measured \emph{zero} exploitable outcomes among their real random-fault
 campaigns (combined Task~C and Task~C2 QEMU-ARM trials,
 \texttt{results/raw/task\_c\_campaign.csv} and
 \texttt{results/raw/task\_c2\_qemu\_campaign.csv}): the same-nonce-value
-precondition these direct attacks need essentially never arises from an
-unguided whole-function fault. ML-DSA-44's exploitability under our
+precondition these direct attacks need essentially never arose in this
+sample. We do not read this as immunity -- with 400 and 200 real fault
+trials respectively, a zero count leaves a real, if small, probability
+mass above it, which is why Table~\ref{tab:primary} reports a one-sided
+95\% upper bound (0.7\% for ECDSA, 1.3\% for Ed25519) alongside each
+zero rather than stopping at ``0.0\%.'' ML-DSA-44's exploitability under our
 random-fault campaign is explicitly \textbf{NOT MEASURABLE}: our attack
 implementation requires decoding the challenge seed and response vector
 out of ML-DSA-44's packed FIPS~204 signature format, which we did not

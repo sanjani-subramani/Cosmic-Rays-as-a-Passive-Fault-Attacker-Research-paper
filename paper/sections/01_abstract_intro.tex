@@ -14,10 +14,11 @@ cryptographic implementations (Mbed TLS, libsodium, PQClean), and
 previously published key-recovery attacks that we re-implemented and
 validated against our own campaigns. We find RSA-CRT highly exploitable
 given that a fault actually occurs during signing (19.3\% of such faults,
-95\% CI [18.8\%, 19.6\%], measured over 2{,}000 trials); ECDSA requires
-accumulating several nonce-biased faulty signatures via a lattice attack;
-Ed25519 measured 0 exploitable outcomes among 200 real random-fault trials
-in our campaign; and ML-DSA-44's exploitability under our random-fault
+95\% CI [17.6\%, 21.1\%], measured over 2{,}000 trials, Wilson interval on
+the whole trial count); ECDSA requires accumulating several nonce-biased
+faulty signatures via a lattice attack; Ed25519 measured 0 exploitable
+outcomes among 200 real random-fault trials in our campaign (one-sided
+95\% upper bound 1.3\%); and ML-DSA-44's exploitability under our random-fault
 campaign is NOT MEASURABLE, owing to a signature-decoding gap we state
 plainly rather than estimate. Combining these measured, per-fault
 exploitability rates with published (LEO) and modeled (GEO, lunar) SEU
@@ -28,8 +29,10 @@ residual exploitability and overhead of three countermeasures
 (verify-before-release, redundant computation, simulated ECC memory) and
 confirm that randomized (``hedged'') signing structurally defeats the
 deterministic-retransmission precondition these attacks require. All
-experiments are software fault injection on emulated ARM Cortex-M
-hardware, not a physical radiation or hardware fault-injection test; our
+experiments are software fault injection on two ARM CPU emulators --
+bare-metal Cortex-M (Unicorn) for RSA-CRT, and ARM-Linux user-mode
+(QEMU-ARM) for ECDSA, Ed25519 and ML-DSA-44 -- not a physical radiation or
+hardware fault-injection test; our
 GEO and lunar SEU rates are tool-modeled, not measured; and our absolute
 risk figures assume one representative device and clock-speed, not a
 specific flight-qualified part.
