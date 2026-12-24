@@ -65,6 +65,27 @@ undated presentation by Gutmann makes a similar qualitative point --
 that faults during cryptographic computation, not just faults in stored
 key material, can leak keys, and that elliptic-curve schemes are
 particularly susceptible -- again without measurement~\cite{gutmann_radiation}.
+That presentation also downplays RSA-CRT's fault risk specifically,
+stating that ``RSA has a fault problem in the RSA-CRT computation if you
+sign the exact same message twice'' and that ``this essentially never
+occurs'' in deployed protocols, since any protocol allowing it would
+also trivially allow replay attacks~\cite{gutmann_radiation}. That
+characterization describes a different attack variant -- one that
+compares a correct and a faulty signature of the \emph{same} message --
+from the classic Boneh--DeMillo--Lipton/Bellcore gcd attack this paper
+implements, which needs no repeated message at all: a single faulty
+RSA-CRT signature, together with the (already public) message it signs,
+is enough to factor the modulus~\cite{boneh2001bellcore}. Sullivan et
+al.\ and Ryan et al.\ in fact recovered real private keys from exactly
+this single-faulty-signature precondition in the wild, with no
+same-message repetition
+involved~\cite{sullivan2022openfault,ryan2023passivessh}. This paper's
+own RSA-CRT campaign (Section~\ref{sec:results}) measures that same
+single-fault precondition directly, so it is better read as answering
+the risk Gutmann's slides describe as negligible, rather than
+contradicting it: the precondition that essentially never arises in
+Gutmann's framing (repeated signing of one message) is not the
+precondition this paper, Sullivan et al., or Ryan et al. rely on.
 
 \textbf{Fault attacks on the specific schemes this paper implements.} The
 RSA-CRT Bellcore attack originates with Boneh, DeMillo, and
