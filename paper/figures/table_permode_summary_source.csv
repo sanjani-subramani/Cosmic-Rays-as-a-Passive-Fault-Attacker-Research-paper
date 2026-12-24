@@ -1,0 +1,7 @@
+label,n_fault_trials,n_invalid,p_invalid_given_fault,p_exploit_given_invalid,p_exploit_given_fault,ci95_low_unconditional,ci95_high_unconditional,one_sided_upper95_unconditional,status
+RSA-CRT,2000,401,0.2005,0.9625935162094763,0.193,0.17629869158431322,0.21087841862240175,,measured
+ECDSA (deterministic),200,3,0.015,0.0,0.0,0.0,0.018846005918320894,0.013349504534954005,measured
+ECDSA (hedged),200,5,0.025,0.0,0.0,0.0,0.018846005918320894,0.013349504534954005,measured
+Ed25519 (deterministic),200,40,0.2,0.0,0.0,0.0,0.018846005918320894,0.013349504534954005,measured
+ML-DSA-44 (deterministic),200,27,0.135,NOT_MEASURABLE,NOT_MEASURABLE,,,,NOT MEASURABLE
+ML-DSA-44 (hedged),200,25,0.125,NOT_MEASURABLE,NOT_MEASURABLE,,,,NOT MEASURABLE

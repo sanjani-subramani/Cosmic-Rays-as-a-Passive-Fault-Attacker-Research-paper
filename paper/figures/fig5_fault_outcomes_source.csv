@@ -1,0 +1,7 @@
+target,n_fault_trials,crashed,no_sig_other,no_effect,invalid,frac_crashed,frac_no_sig_other,frac_no_effect,frac_invalid
+rsa_crt,2000,73,0,1526,401,0.0365,0.0,0.763,0.2005
+ecdsa_det,200,49,13,135,3,0.245,0.065,0.675,0.015
+ecdsa_hedged,200,30,12,153,5,0.15,0.06,0.765,0.025
+ed25519_det,200,19,0,141,40,0.095,0.0,0.705,0.2
+mldsa_det,200,58,0,115,27,0.29,0.0,0.575,0.135
+mldsa_hedged,200,70,0,105,25,0.35,0.0,0.525,0.125
