@@ -155,14 +155,21 @@ Lunar (modeled)  & $9.9\times10^{-2}$ & $9.9$              & $9.9\times10^{2}$ \
 \end{tabular}
 \end{table}
 
-At the typical scenario (typical SEU rate, $10^5$ signatures/year, the
-middle of the cited workload range), GEO and lunar orbit's modeled
-$\lambda\approx9.9$/year implies, under this project's stated
-assumptions, a key-leaking signature roughly ten times \emph{per year} --
-driven almost entirely by the modeled SEU rate being nearly four orders
-of magnitude above LEO's measured rate, not by any change in the
-algorithm's own exploitability. Figure~\ref{fig:risktable} shows the full
-orbit$\times$algorithm grid.
+Table~\ref{tab:banded}'s GEO/lunar band itself spans roughly
+$0.1$ to $990$ key-leaking signatures/year -- a $10{,}000\times$ range
+driven entirely by the low/typical/high signing-rate assumption
+(\texttt{data/workload/workload.csv}), not by any additional measurement.
+Given that width, the typical-scenario figure ($\lambda\approx9.9$/year
+at $10^5$ signatures/year, the middle of the cited workload range) is
+best read as illustrating \emph{how} the per-fault number composes with
+an SEU rate and a workload assumption into an annual figure, not as a
+standalone risk estimate in its own right -- the per-fault number in
+Table~\ref{tab:primary} remains the number we stand behind. What the
+typical-scenario point does show clearly is that GEO/lunar's modeled
+$\lambda$ is driven almost entirely by the modeled SEU rate being nearly
+four orders of magnitude above LEO's measured rate, not by any change in
+the algorithm's own exploitability. Figure~\ref{fig:risktable} shows the
+full orbit$\times$algorithm grid.
 
 \begin{figure}[t]
 \centering
