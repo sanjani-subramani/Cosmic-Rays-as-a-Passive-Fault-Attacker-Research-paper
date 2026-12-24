@@ -1,0 +1,10 @@
+# LaTeX build artifacts (main.pdf itself IS committed; these intermediates are not)
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.toc
+*.fdb_latexmk
+*.fls
+*.synctex.gz

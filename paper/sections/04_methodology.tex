@@ -136,8 +136,14 @@ explicitly labeled quantities per algorithm and orbit:
 where $P(\text{fault}) = r \cdot (t_{\mathrm{sign}}/86400) \cdot b_{\mathrm{bits}}$,
 $r$ is the orbit's SEU rate in upsets/bit/day (measured for LEO, modeled
 via SPENVIS for GEO and lunar orbit), $t_{\mathrm{sign}}$ is a cited
-signing-time figure converted to seconds via one stated clock-speed
-assumption, $b_{\mathrm{bits}}$ is a stated engineering estimate of the
+signing-time figure (RSA-CRT and ECDSA from an Mbed TLS benchmark
+example~\cite{mbedtls_benchmark_readme}; Ed25519 from an
+assembly-optimized Cortex-M4 implementation, a lower bound for this
+project's unoptimized target~\cite{owens2023ed25519}; ML-DSA-44 from a
+wolfSSL benchmark~\cite{wolfssl2025mldsabench}) converted to seconds via
+one stated clock-speed assumption, cited to a real flown CubeSat
+on-board-computer product~\cite{endurosat_obc},
+$b_{\mathrm{bits}}$ is a stated engineering estimate of the
 live sensitive state held during signing, $P(\text{invalid}\mid\text{fault})$
 and $P(\text{exploit}\mid\text{invalid})$ are read live from the campaign
 CSVs described above, and $N_{\mathrm{sign}}$ is a cited low/typical/high
