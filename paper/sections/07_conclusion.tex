@@ -1,0 +1,53 @@
+\section{Conclusion and Future Work}
+\label{sec:conclusion}
+
+We built a reproducible, software-only fault-injection harness spanning
+two independent CPU emulators and four real cryptographic
+implementations, and used it to answer three questions about
+radiation-induced signing-key leakage on satellites that, to the extent
+of our literature search, no prior work has quantified together. Given
+that a single-bit fault occurs during signing, RSA-CRT is highly
+exploitable (19.3\%, 95\% CI [18.8\%, 19.6\%]); ECDSA is exploitable only
+after accumulating several nonce-biased faulty signatures via a lattice
+attack, under an explicitly stated targeted-fault assumption; Ed25519
+measured zero exploitable outcomes in our real random-fault campaigns;
+and ML-DSA-44's exploitability remains NOT MEASURABLE, owing to a
+signature-decoding gap we report rather than paper over. Composing these
+measured, per-fault numbers with a real measured LEO SEU rate and
+SPENVIS-modeled GEO/lunar rates, we find RSA-CRT's modeled mission risk in
+GEO and lunar orbit roughly 25$\times$ higher than Ryan et al.'s measured
+real-world Earth rate, consistent with space's much higher radiation
+environment, while our LEO-only figure (using the measured SEU rate alone,
+with no other fault source modeled) is lower than their broad,
+uncontrolled, in-the-wild population's rate -- both directions reported,
+not just the one that confirms the expected narrative. Finally, we
+measured, rather than assumed, that verify-before-release and redundant
+computation both drive RSA-CRT's residual exploitability to zero at a
+real instruction-count cost, that simulated ECC memory alone provides no
+measured benefit in this specific implementation and campaign (because
+every exploit here traced to a register fault, not a memory fault), and
+that hedged (randomized) signing structurally defeats the
+deterministic-retransmission precondition the attacks we study depend on.
+
+\textbf{Practical implication.} For a satellite signing with RSA-CRT, the
+cheapest and most effective measured countermeasure in our data is
+verify-before-release: it eliminated all measured residual exploitability
+at roughly a third of the instruction cost of redundant computation, and
+at no memory-overhead cost at all.
+
+\textbf{Future work.} The limitations enumerated in
+Section~\ref{sec:limitations} point directly to the highest-value next
+steps: (1) implementing ML-DSA-44's packed-signature decoding, to replace
+its NOT-MEASURABLE result with a real measured exploit rate; (2) a real,
+full-size RSA-2048 fault campaign, to replace the reduced-size-key proxy
+currently used for RSA-CRT's measured conditional probabilities; (3) a
+natural (non-targeted) measurement of how often a random fault produces a
+usefully nonce-biased ECDSA signature, to replace the current
+targeted-fault-only framing of ECDSA's lattice-attack risk with a real
+natural-rate estimate; (4) porting ECDSA, Ed25519, and ML-DSA-44 to
+bare-metal Cortex-M builds, to close the ARM-Linux-vs-bare-metal gap
+noted in Section~\ref{sec:limitations}; (5) a physical hardware
+fault-injection or radiation-beam test, to validate this project's
+software-emulator substitute directly; and (6) a measured, rather than
+SPENVIS-modeled, GEO or lunar SEU rate, should one become available in
+the published literature.
