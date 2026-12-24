@@ -1,0 +1,260 @@
+\section{Results}
+\label{sec:results}
+
+Every number in this section is read directly from a committed result
+file (named at each point) produced by code in this project's repository;
+none is hand-typed or estimated.
+
+\subsection{RQ1: per-algorithm exploitability given a fault}
+\label{sec:rq1}
+
+Table~\ref{tab:primary} reports, for each algorithm, the probability that
+a released invalid signature is exploitable \emph{given that a single-bit
+fault actually occurred during signing} -- the assumption-light quantity
+we lead with throughout this paper, read directly from
+\texttt{results/risk\_primary.csv}. We state this explicitly as a
+per-fault conditional probability, never as a fraction of all signatures
+a satellite would ever produce (that quantity, which also folds in the
+orbit's SEU rate and the signing workload, is reported separately in
+Section~\ref{sec:rq2} as a labeled band).
+
+\begin{table}[t]
+\centering
+\caption{Per-algorithm exploitability given that a single-bit fault occurs during signing (\texttt{results/risk\_primary.csv}).}
+\label{tab:primary}
+\begin{tabular}{lccc}
+\toprule
+Algorithm & $P(\text{invalid}\mid\text{fault})$ & $P(\text{exploit}\mid\text{invalid})$ & $P(\text{exploit}\mid\text{fault})$ \\
+\midrule
+RSA-CRT  & 20.1\% & 96.3\% & \textbf{19.3\%} \\
+         & \multicolumn{3}{l}{\scriptsize (386/401 invalid; 95\% CI on $P(\text{exploit}\mid\text{fault})$: [18.8\%, 19.6\%])} \\
+ECDSA    & 2.0\%  & 0.0\% & 0.0\% \\
+         & \multicolumn{3}{l}{\scriptsize (0/8 invalid; same-$r$/direct precondition only -- see K-biased model below)} \\
+Ed25519  & 20.0\% & 0.0\% & 0.0\% \\
+         & \multicolumn{3}{l}{\scriptsize (0/40 invalid; 95\% CI upper bound 1.8\%)} \\
+ML-DSA-44 & 13.0\% & \textbf{NOT MEASURABLE} & \textbf{NOT MEASURABLE} \\
+         & \multicolumn{3}{l}{\scriptsize (packed FIPS 204 signature decoding not implemented)} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+RSA-CRT is, given that a fault occurs, exploitable in roughly one in five
+cases (19.3\%, 95\% CI [18.8\%, 19.6\%], $n=2{,}000$ real whole-function
+Unicorn trials, \texttt{results/raw/task\_c2a\_rsa\_campaign.csv}) -- the
+Bellcore precondition (one CRT branch corrupted, the other correct) is
+common under a whole-operation random fault. ECDSA and Ed25519 both
+measured \emph{zero} exploitable outcomes among their real random-fault
+campaigns (combined Task~C and Task~C2 QEMU-ARM trials,
+\texttt{results/raw/task\_c\_campaign.csv} and
+\texttt{results/raw/task\_c2\_qemu\_campaign.csv}): the same-nonce-value
+precondition these direct attacks need essentially never arises from an
+unguided whole-function fault. ML-DSA-44's exploitability under our
+random-fault campaign is explicitly \textbf{NOT MEASURABLE}: our attack
+implementation requires decoding the challenge seed and response vector
+out of ML-DSA-44's packed FIPS~204 signature format, which we did not
+implement (\texttt{docs/notes/phase2\_taskD\_summary.md}); we report this
+gap rather than imply a rate of zero or any other number for ML-DSA-44.
+Figure~\ref{fig:exploitfrac} shows this same comparison visually, with
+95\% Wilson confidence intervals.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig2_exploitable_fraction.png}
+\caption{Exploitable fraction among released-invalid signatures, per
+algorithm, under real random single-bit faults (Task C/C2/D/D2
+campaigns). Source data: \texttt{paper/figures/fig2\_exploitable\_fraction\_source.csv}.}
+\label{fig:exploitfrac}
+\end{figure}
+
+\textbf{ECDSA's cumulative nonce-bias attack.} Because ECDSA's lattice
+attack (Section~\ref{sec:background}) needs several nonce-biased faulty
+signatures, not one, we separately swept the number of signatures $K$
+needed for 100\% lattice recovery against the bias magnitude (bits of the
+nonce forced to zero), over 3 random seeds per point
+(\texttt{results/raw/task\_c2c\_ecdsa\_lattice\_sweep.csv}). $K$ falls
+monotonically as the bias widens: $K=80$ at an 8-bit bias, $K=40$ at
+16 bits, $K=25$ at 24 bits, $K=20$ at 32 bits, $K=15$ at 40--48 bits, and
+$K=10$ at 56--64 bits. This is reported here as a \emph{targeted}-fault
+scenario (an attacker able to reliably induce the stated bias), not a
+measured natural rate: our random-fault campaigns observed zero naturally
+nonce-biased signatures, so there is no measured natural rate for this
+specific precondition to report instead.
+
+\subsection{Cross-check: agreement between two independent emulators}
+\label{sec:rq1-crosscheck}
+
+Table~\ref{tab:crosscheck} summarizes the cross-check described in
+Section~\ref{sec:crosscheck} (\texttt{results/crosscheck.md}). The
+register-fault-only exploitable rate agrees closely between Unicorn and
+QEMU-ARM (overlapping 95\% CIs, $z=-1.15$); the overall rate differs in a
+way that is statistically significant ($z=2.83$) but fully explained by a
+real compiler/ABI difference in where the live CRT intermediate is
+spilled to memory in the two different compiled binaries, not an emulator
+artifact.
+
+\begin{table}[t]
+\centering
+\caption{RSA-CRT exploitable rate, Unicorn vs.\ QEMU-ARM (\texttt{results/crosscheck.md}).}
+\label{tab:crosscheck}
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{Overall} & \multicolumn{2}{c}{Register-only} \\
+ & Unicorn & QEMU-ARM & Unicorn & QEMU-ARM \\
+\midrule
+Rate & 96.3\% & 88.2\% & 96.3\% & 100\% \\
+$n$  & 401    & 68     & 401    & 34 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{RQ2: risk model}
+\label{sec:rq2}
+
+We lead with the assumption-light per-fault number (Table~\ref{tab:primary})
+and report annual and mission-exposure probabilities only as an
+explicitly labeled, assumption-dependent band
+(\texttt{results/risk\_banded.csv}), since they additionally require an
+orbit SEU rate and a signing-workload assumption. Table~\ref{tab:banded}
+gives RSA-CRT's banded $\lambda$ (expected key-leaking signatures/year)
+across the low/typical/high signing-rate scenario, at each orbit's
+typical SEU rate. ECDSA (same-$r$ precondition) and Ed25519 both band at
+exactly 0 across every orbit and scenario, since their measured
+$P(\text{exploit}\mid\text{fault})$ is 0; ML-DSA-44 is NOT MEASURABLE in
+every orbit, for the same reason as Table~\ref{tab:primary}.
+
+\begin{table}[t]
+\centering
+\caption{RSA-CRT banded $\lambda$ (key-leaking signatures/year) by orbit and signing-rate scenario (\texttt{results/risk\_banded.csv}). LEO rate MEASURED; GEO/lunar rate MODELED (SPENVIS).}
+\label{tab:banded}
+\begin{tabular}{lccc}
+\toprule
+Orbit & $\lambda_{\text{low}}$ & $\lambda_{\text{typ}}$ & $\lambda_{\text{high}}$ \\
+\midrule
+LEO (measured)   & $2.8\times10^{-6}$ & $1.0\times10^{-3}$ & $2.2\times10^{-1}$ \\
+GEO (modeled)    & $9.9\times10^{-2}$ & $9.9$              & $9.9\times10^{2}$ \\
+Lunar (modeled)  & $9.9\times10^{-2}$ & $9.9$              & $9.9\times10^{2}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At the typical scenario (typical SEU rate, $10^5$ signatures/year, the
+middle of the cited workload range), GEO and lunar orbit's modeled
+$\lambda\approx9.9$/year implies, under this project's stated
+assumptions, a key-leaking signature roughly ten times \emph{per year} --
+driven almost entirely by the modeled SEU rate being nearly four orders
+of magnitude above LEO's measured rate, not by any change in the
+algorithm's own exploitability. Figure~\ref{fig:risktable} shows the full
+orbit$\times$algorithm grid.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig1_risk_table.png}
+\caption{Expected key-leaking signatures/year, typical scenario, per
+orbit and algorithm. Source data: \texttt{paper/figures/fig1\_risk\_table\_source.csv}.}
+\label{fig:risktable}
+\end{figure}
+
+\textbf{Comparison against a real, measured Earth-based rate.} Ryan et
+al.\ measured an exact per-signature exploit rate of
+$4{,}962/1{,}248{,}108{,}063 = 3.98\times10^{-6}$ across real-world SSH
+RSA signatures~\cite{ryan2023passivessh}. Our modeled RSA-CRT
+per-signature rate is $\sim$25$\times$ \emph{higher} in GEO/lunar orbit at
+the typical scenario -- consistent with space's much higher radiation
+environment. In LEO, however, our modeled rate using the measured LEO SEU
+rate alone is $\sim$400$\times$ \emph{lower} than Ryan et al.'s figure.
+This is not a contradiction: Ryan et al.'s population is an uncontrolled,
+in-the-wild mix of real SSH/IPsec devices, and their own paper attributes
+the large majority of observed faulty signatures to specific vendors'
+permanent hardware defects, not transient radiation events, and includes
+devices with no error-correction or hardening at all. Our LEO figure, by
+contrast, isolates only the measured cosmic-ray single-event-upset rate --
+a single, comparatively rare cause -- on an idealized target with no other
+fault sources modeled. Comparing a narrow, single-cause rate (LEO SEUs
+only) against a broad, all-causes, uncontrolled population rate (Ryan et
+al.) is not expected to agree in general, and we report both directions
+of the comparison rather than only the one that matches the
+``more radiation, higher rate'' intuition.
+
+\subsection{Sensitivity analysis}
+\label{sec:sensitivity}
+
+Figure~\ref{fig:sensitivity} sweeps $\lambda$ against the two largest
+assumption-driven inputs, $N_{\mathrm{sign}}$/year and $b_{\mathrm{bits}}$,
+independently (\texttt{results/sensitivity.csv}, 108 rows). Both
+relationships are linear on a log-log scale by construction of the risk
+formula (Section~\ref{sec:risk-model-method}): a $10\times$ change in
+either the assumed signing rate or the assumed live-bit count produces
+exactly a $10\times$ change in $\lambda$, for algorithms with nonzero
+measured exploitability. This is a direct, visible way to see how much of
+Table~\ref{tab:banded}'s headline GEO/lunar figure rests on the stated
+workload and $b_{\mathrm{bits}}$ assumptions, rather than on the measured
+exploit rate itself.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig4_risk_sensitivity.png}
+\caption{$\lambda$ (GEO orbit) vs.\ $N_{\mathrm{sign}}$/year and vs.\ the $b_{\mathrm{bits}}$ assumption multiplier. Source data: \texttt{paper/figures/fig4\_risk\_sensitivity\_source.csv}.}
+\label{fig:sensitivity}
+\end{figure}
+
+\subsection{RQ3: countermeasures}
+\label{sec:rq3}
+
+We measured, not assumed, the residual exploitability and overhead of
+three countermeasures replayed on the real 2{,}000-trial RSA-CRT campaign
+(\texttt{results/countermeasures.csv},
+\texttt{results/countermeasures\_findings.md}), summarized in
+Table~\ref{tab:countermeasures} and Figure~\ref{fig:countermeasures}.
+
+\begin{table}[t]
+\centering
+\caption{RSA-CRT countermeasures: measured residual exploitability and overhead (\texttt{results/countermeasures.csv}).}
+\label{tab:countermeasures}
+\begin{tabular}{lcc}
+\toprule
+Countermeasure & Residual $P(\text{exploit}\mid\text{fault})$ & Overhead \\
+\midrule
+Baseline (none)         & 386/2000 (19.3\%) & -- \\
+Verify-before-release   & 0/2000 (0.0\%)     & 31.8\% instructions \\
+Redundant computation   & 0/2000 (0.0\%)     & 100\% instructions \\
+Simulated SEC ECC mem.  & 386/2000 (19.3\%)  & 18.75\% mem.\ bits \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig3_countermeasure_comparison.png}
+\caption{Residual exploitability and overhead per countermeasure. Source data: \texttt{paper/figures/fig3\_countermeasure\_comparison\_source.csv}.}
+\label{fig:countermeasures}
+\end{figure}
+
+\textbf{Verify-before-release} re-verifies $\mathrm{sig}^e \bmod n = m$
+before releasing the signature; it measured 0/2{,}000 residual exploitable
+(every one of the 401 originally invalid signatures is caught by this
+check, spot-checked against the real compiled verification function on 30
+random trials, 0 mismatches), at a measured 31.8\% instruction overhead --
+one extra short public-exponent modular exponentiation.
+\textbf{Redundant computation} independently recomputes the correct
+signature and compares; it also measured 0/2{,}000 residual exploitable,
+at a measured 100\% instruction overhead (a full second signing
+computation). \textbf{Simulated single-bit-error-correcting (SEC) ECC
+memory} measured \emph{identical} residual exploitability to the
+baseline (386/2{,}000) -- not a bug, but an informative, implementation-
+specific result: this project's own earlier measurement already found
+every exploitable outcome in this campaign came from a register fault,
+not a memory fault, so ECC memory (which protects memory words, not CPU
+registers) has nothing to correct here. Its overhead (18.75\% extra bits
+per 32-bit protected word) is an analytical Hamming(1950) SEC-code bound,
+not a software-measured figure, since this project cannot measure real
+ECC-controller access latency in software emulation.
+
+\textbf{Hedged signing defeats deterministic-retransmission attacks.}
+Separately from the three countermeasures above, we confirmed that
+ECDSA-hedged and ML-DSA-44-hedged, run twice unfaulted under
+\texttt{qemu-arm} with the identical message and key, produce completely
+different signatures each time (Task~C2d,
+\texttt{docs/notes/phase2\_taskC2\_summary.md}) -- hedged (randomized)
+signing structurally defeats the shared-nonce/shared-masking-vector
+precondition the direct ECDSA and ML-DSA attacks in this paper depend on,
+independent of any explicit fault-detection countermeasure.
