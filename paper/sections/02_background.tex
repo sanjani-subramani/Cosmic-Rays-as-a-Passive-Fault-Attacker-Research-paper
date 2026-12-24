@@ -1,0 +1,119 @@
+\section{Background and Threat Model}
+\label{sec:background}
+
+\subsection{Single-event upsets}
+
+A single-event upset (SEU) is a change of state in a digital circuit --
+typically one bit of an SRAM cell, register, or flip-flop flipping from 0
+to 1 or vice versa -- caused by a single ionizing particle (a galactic
+cosmic ray, a solar energetic particle, or a proton or heavy ion trapped
+in a planetary radiation belt) depositing enough charge at a sensitive
+node. Unlike a permanent hardware fault, an SEU corrupts one transient
+value in an otherwise functioning circuit; the next write to that bit
+restores normal operation. SEU rates are reported per bit per unit time,
+and depend strongly on orbit: shielding from Earth's atmosphere and
+magnetosphere is essentially absent in space, so even low-Earth orbit
+(LEO) spacecraft experience upset rates many orders of magnitude above
+ground level, and rates generally rise further with altitude, approaching
+geostationary orbit (GEO) and interplanetary space (e.g., lunar transfer
+and lunar orbit), where a satellite spends more time exposed to galactic
+cosmic rays and solar particles with less geomagnetic shielding. This
+paper uses one real, measured LEO SEU rate (from solid-state recorder
+upset logs on an operational satellite) and SPENVIS-modeled GEO and lunar
+rates (Section~\ref{sec:methodology}); we never present a modeled rate as
+measured, and we say so in every figure and table caption where it
+applies.
+
+\subsection{Signature fault attacks}
+
+A fault attack on a digital signature scheme does not need to corrupt the
+private key in memory; it only needs to corrupt one intermediate value
+used \emph{while} the key is used to sign one message, in a way that the
+resulting faulty signature, together with the (unmodified) message and
+the (public) verification key, reveals enough information to recover the
+key. Three mechanisms are relevant to the schemes this paper studies.
+
+\textbf{RSA-CRT (Bellcore attack).} When RSA signing is accelerated with
+the Chinese Remainder Theorem, the signature is assembled from two
+independent half-size exponentiations, one modulo each prime factor of
+the modulus. Boneh, DeMillo, and Lipton showed that if exactly one of
+these two halves is corrupted by a fault and the other is computed
+correctly, a single $\gcd$ computation between the faulty signature and
+the public key recovers a prime factor of the modulus outright --
+no further signatures, timing information, or power traces are
+needed~\cite{boneh2001bellcore}.
+
+\textbf{ECDSA/EdDSA nonce-based attacks.} These schemes sign by committing
+to a per-signature secret nonce $k$ and computing a signature that is
+linear in $k$ and the private key $d$. If a fault corrupts the signature's
+computation \emph{after} the nonce has already been used to compute the
+signature's $r$ component, a second, unfaulted signature of the same
+message yields a shared $r$ from which the true $k$, and then $d$, can be
+solved directly. If instead a fault biases \emph{a range of low-order
+bits} of the nonce across several otherwise-independent signatures,
+Naccache, Nguyen, Tunstall, and Whelan show that, given enough such
+biased signatures, $d$ can be recovered by solving a hidden number problem
+instance via lattice reduction~\cite{naccache2005experimenting} -- the
+same family of techniques used against deterministic EdDSA
+nonces~\cite{romailler2017eddsa,samwel2018wolfssl,cao2020latticefault}.
+
+\textbf{ML-DSA/Dilithium masking-vector reuse.} Lattice-based signatures
+such as ML-DSA mask the secret key with a randomly (or, in
+\emph{deterministic} mode, pseudorandomly) drawn vector $y$ for each
+signing operation, analogous to ECDSA's nonce. Groot Bruinderink and Pessl
+show that if a fault forces the \emph{same} $y$ to be reused across two
+signing operations with different public challenges, subtracting the two
+resulting signature relations cancels $y$ and leaves a small linear system
+in the secret key vector, solvable directly by linear
+algebra~\cite{bruinderink2018differential}.
+
+In every case above, the attacker needs none of the following: physical
+access to the device, a side channel (timing, power, electromagnetic), or
+an active role in the protocol. The attacker needs only to observe the
+faulty signature(s) and knows the (public) verification key and the
+(unencrypted, or otherwise recoverable) signed message -- information a
+satellite routinely transmits as part of normal telemetry, command
+acknowledgment, or payload-authentication traffic.
+
+\subsection{The passive on-ground attacker}
+
+This paper's threat model is a wholly passive ground-based observer: a
+party with a receiver capable of recording the satellite's downlink (or a
+relay/ground-station log of it), with no transmit capability, no physical
+access to the spacecraft, and no cooperation from its operator. Such an
+observer cannot inject a fault; it can only wait for one to occur
+naturally and recognize, after the fact, that a particular released
+signature is exploitable. This is precisely the threat model Sullivan et
+al.\ and Ryan et al.\ demonstrate is practical against real,
+Earth-based infrastructure: both works scan large populations of
+real-world TLS and SSH servers for naturally occurring invalid RSA
+signatures, and recover private keys from the ones that fit the Bellcore
+precondition, using only data any passive network observer could have
+collected~\cite{sullivan2022openfault,ryan2023passivessh}. We adopt the
+identical observer model and ask the same question for a different, and
+more hostile, fault source: naturally occurring radiation in a satellite's
+actual orbit, rather than whatever caused the faults Sullivan et al.\ and
+Ryan et al.\ observed on Earth (their own analysis attributes most of
+their faulty signatures to permanent hardware defects in specific vendor
+firmware, not radiation).
+
+\subsection{Why space differs from Sullivan et al.\ and Ryan et al.'s Earth-based setting}
+
+Three differences motivate treating satellites as a distinct case rather
+than assuming Earth-based fault rates transfer directly. First, the
+radiation environment is categorically different and orbit-dependent: a
+LEO spacecraft's SEU rate, while already far above sea-level cosmic-ray
+flux, is itself typically orders of magnitude below GEO or lunar-distance
+rates, because higher orbits spend more time exposed to galactic cosmic
+rays and solar particles with far less geomagnetic shielding
+(Section~\ref{sec:methodology} gives the exact measured and modeled
+figures this paper uses). Second, a satellite's signing key, once
+exposed, cannot be physically replaced or re-provisioned the way an
+internet-facing server's key can -- a compromised on-board signing key may
+remain exploitable for the remainder of a multi-year mission. Third,
+satellite on-board computers are tightly power-, mass-, and
+radiation-hardening-budget-constrained, so software or hardware
+countermeasures that are cheap to add on a terrestrial server (redundant
+computation, large ECC-protected memories) carry a real, measurable
+resource cost that this paper quantifies rather than assumes away
+(Section~\ref{sec:results}).
