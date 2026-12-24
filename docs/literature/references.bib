@@ -218,3 +218,33 @@
   url          = {https://satsearch.co/products/endurosat-onboard-computer},
   note         = {Real flown CubeSat OBC, ARM Cortex-M4, clock speed up to 180 MHz; used as this project's single clock-speed assumption for converting cited cycle counts to seconds}
 }
+
+% Reviewer-fix additions (2026-12-24), verified by directly reading each
+% source page/PDF before citing.
+
+@article{hoque2017seemitigation,
+  author  = {Hoque, Khaza Anuarul and Ait Mohamed, Otmane and Savaria, Yvon},
+  title   = {Formal Analysis of {SEU} Mitigation for Early Dependability and Performability Analysis of {FPGA}-based Space Applications},
+  journal = {Journal of Applied Logic},
+  year    = {2017},
+  note    = {Accepted version for publication in the Journal of Applied Logic, Elsevier; arXiv:1701.03836v2. Eq.~(6): $\lambda_{component} = \lambda_{bit} \times \text{Number of critical bits}$, with $\lambda_{bit}$ from CREME96 radiation cross-sections for a Xilinx Virtex-5 in HEO/LEO orbit -- verified directly from the paper's own PDF (Section 4.4). Cited as the standard reliability-engineering method of composing a per-bit SEU rate with a critical-bit count into a component-level upset rate, which this project applies (for the first time, to our knowledge) to cryptographic signing-key leakage rather than inventing the composition method},
+  url     = {https://arxiv.org/abs/1701.03836}
+}
+
+@misc{esa2021cryptic,
+  author       = {{European Space Agency}},
+  title        = {Raspberry {Pi}-powered Cybersecurity for Future Missions, Tested on Space Station},
+  howpublished = {ESA Enabling \& Support feature article},
+  year         = {2021},
+  url          = {https://www.esa.int/Enabling_Support/Space_Engineering_Technology/Raspberry_Pi-powered_cybersecurity_for_future_missions_tested_on_Space_Station},
+  note         = {Published 26 Mar.\ 2021; verified directly from ESA's own page. The Cryptographic ICE Cube (CryptIC) experiment flew a Raspberry Pi Zero to the ISS (Cygnus NG-11, 2019) for 22 months, testing two approaches to surviving radiation-induced key corruption (automatic re-keying on corruption detection; redundant key copies in reconfigurable FPGA tiles); the page states results were "still being analysed" as of publication and reports no quantified key-leakage or exploitability rate. Positioned here as adjacent resilience/detection work -- it tests whether a key can be KEPT WORKING after a bit flip, not whether a bit flip during signing LEAKS that key to a passive observer, which is this paper's question}
+}
+
+@misc{dana2025logicalmaneuvers,
+  author       = {Khojasteh Dana, Fatemeh and Khalaj Monfared, Saleh and Tajik, Shahin},
+  title        = {Logical Maneuvers: Detecting and Mitigating Adversarial Hardware Faults in Space},
+  howpublished = {arXiv:2501.13894 [cs.CR]; 9 pages, 10 figures, Workshop on the Security of Space and Satellite Systems (SpaceSec)},
+  year         = {2025},
+  url          = {https://arxiv.org/abs/2501.13894},
+  note         = {Verified directly from the arXiv abstract page. Detects and mitigates radiation- and glitch-induced PERMANENT hardware faults on a satellite RISC-V processor using delay-based sensors plus software recompilation/partial FPGA reconfiguration, validated with a laser fault-injection rig; does not discuss cryptographic keys or signing at all. Positioned here as adjacent detection/mitigation work at the hardware layer, not a measurement of signing-key leakage, which this paper's own SEU model addresses instead}
+}

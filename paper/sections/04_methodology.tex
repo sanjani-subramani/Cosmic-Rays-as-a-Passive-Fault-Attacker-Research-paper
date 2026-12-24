@@ -154,3 +154,18 @@ than a single-fault Poisson rate, since that attack's precondition is
 cumulative, not single-shot. Every input's measured/modeled/assumption
 status is restated at first use in Section~\ref{sec:results} and
 consolidated in Section~\ref{sec:limitations}.
+
+Composing a per-bit upset rate with a count of critical/sensitive bits
+into a component-level upset rate ($\lambda_{\mathrm{component}} =
+\lambda_{\mathrm{bit}} \times \text{critical bits}$) is not a method this
+paper invents: it is the standard first-order SEU mission-rate estimation
+technique from space reliability engineering, used for example by Hoque
+et al. to size FPGA dependability models from a CREME96-derived
+per-bit rate and an essential/critical-bit count~\cite{hoque2017seemitigation}.
+Our $P(\text{fault}) = r \cdot (t_{\mathrm{sign}}/86400) \cdot
+b_{\mathrm{bits}}$ term is the same composition, with $b_{\mathrm{bits}}$
+playing the role of a critical-bit count for the live sensitive state
+held during one signing operation. This paper's contribution is applying
+that known reliability-engineering method, for the first time to our
+knowledge, to cryptographic signing-key leakage specifically -- not a new
+risk-composition formula.
