@@ -675,6 +675,509 @@ def table_permode_summary():
     print(f"-> {out_path}\n-> {src_path}")
 
 
+# ---------------------------------------------------------------------------
+# Figure 8: SEU rate per orbit (measured vs modeled)
+# ---------------------------------------------------------------------------
+def _seu_rate_rows():
+    """data/radiation/seu_rates.csv's SPENVIS2026_GEO/LUNAR rows have an
+    unquoted comma inside the 'unit' field ("...direct ionization +
+    proton-induced, total)"), a pre-existing quoting issue in the committed
+    CSV that shifts every later column in those two rows by one. The
+    'upsets_per_bit_per_day' cell lands on the shifted-in 'total)' text, but
+    the (also shifted) 'seu_rate_value' cell still holds the correct number
+    for these two rows (since their stated unit IS upsets/bit/day), and it
+    matches analysis/risk_model.py's own GEO_RATE/LUNAR_RATE constants. We
+    fall back to that column only for rows where the primary column fails
+    to parse, and print a note rather than silently using it."""
+    path = os.path.join(ROOT, "data", "radiation", "seu_rates.csv")
+    with open(path, newline="") as f:
+        rows = {r["source_id"]: r for r in csv.DictReader(f)}
+    needed = ["LADBURY2013_XTE_2002", "LADBURY2013_XTE_1996", "BENTOUTOU2008_ALSAT1",
+              "SPENVIS2026_GEO", "SPENVIS2026_LUNAR"]
+    out = {}
+    for sid in needed:
+        r = rows[sid]
+        try:
+            out[sid] = float(r["upsets_per_bit_per_day"])
+        except ValueError:
+            fallback = float(r["seu_rate_value"])
+            print(f"NOTE: {sid}'s upsets_per_bit_per_day cell is malformed "
+                  f"(unquoted comma earlier in the row shifts columns); "
+                  f"using its seu_rate_value cell ({fallback}) instead, "
+                  f"which holds the same number in this row's shifted "
+                  f"layout and matches analysis/risk_model.py's own constant.")
+            out[sid] = fallback
+    return out
+
+
+def figure8_seu_rate_per_orbit():
+    """LEO low/typ/high (measured) and GEO/lunar (modeled) SEU rates, read
+    directly from data/radiation/seu_rates.csv by the exact source_id values
+    analysis/risk_model.py itself uses (LEO_RATES / GEO_RATE / LUNAR_RATE),
+    so this figure never re-derives or hand-types a rate."""
+    rates = _seu_rate_rows()
+
+    points = [
+        ("LEO", "low", "LADBURY2013_XTE_2002", "measured"),
+        ("LEO", "typ", "LADBURY2013_XTE_1996", "measured"),
+        ("LEO", "high", "BENTOUTOU2008_ALSAT1", "measured"),
+        ("GEO", "typ", "SPENVIS2026_GEO", "modeled"),
+        ("LUNAR", "typ", "SPENVIS2026_LUNAR", "modeled"),
+    ]
+    data = []
+    for orbit, scenario, sid, status in points:
+        data.append((orbit, scenario, sid, status, rates[sid]))
+
+    src_path = os.path.join(FIG_DIR, "fig8_seu_rate_per_orbit_source.csv")
+    with open(src_path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["orbit", "scenario", "source_id", "status", "upsets_per_bit_per_day"])
+        for row in data:
+            w.writerow(row)
+
+    fig, ax = plt.subplots(figsize=(7, 2.9))
+    labels = [f"{o}\n({s})" for o, s, _, _, _ in data]
+    vals = [v for _, _, _, _, v in data]
+    colors = ["#2c7fb8" if status == "measured" else "#de2d26" for _, _, _, status, _ in data]
+    bars = ax.bar(labels, vals, color=colors)
+    ax.set_yscale("log")
+    ax.set_ylabel("Upsets / bit / day")
+    ax.set_title("SEU rate per orbit\n(blue = measured, red = modeled; data/radiation/seu_rates.csv)")
+    for i, v in enumerate(vals):
+        ax.text(i, v * 1.3, f"{v:.2e}", ha="center", fontsize=8)
+    from matplotlib.patches import Patch
+    ax.legend(handles=[Patch(color="#2c7fb8", label="Measured (LEO, in-orbit)"),
+                        Patch(color="#de2d26", label="Modeled (SPENVIS)")], fontsize=8)
+    plt.tight_layout()
+    out_path = os.path.join(FIG_DIR, "fig8_seu_rate_per_orbit.png")
+    plt.savefig(out_path, dpi=150)
+    plt.close()
+    print(f"-> {out_path}\n-> {src_path}")
+
+
+# ---------------------------------------------------------------------------
+# Figure 9: RSA-CRT exploitable rate, Unicorn vs QEMU-ARM cross-check
+# ---------------------------------------------------------------------------
+def figure9_crosscheck_grouped():
+    def load(path):
+        with open(path, newline="") as f:
+            return list(csv.DictReader(f))
+
+    uni = load(os.path.join(ROOT, "results", "raw", "task_c2a_rsa_campaign.csv"))
+    qemu = load(os.path.join(ROOT, "results", "raw", "task_e_rsa_qemu_crosscheck.csv"))
+
+    def rates(rows):
+        # Matches results/crosscheck.md's own methodology exactly: every
+        # rate here is P(exploitable | released invalid signature), i.e.
+        # the denominator is the count of INVALID signatures (register or
+        # register+memory), not the count of raw fault trials -- because
+        # that is the quantity results/crosscheck.md's table and
+        # Section IV-D's prose ("96.3%, Unicorn, n=401") actually report.
+        invalid = [r for r in rows if r["attack_result"] in ("full", "none")]
+        overall_n = len(invalid)
+        overall_s = sum(1 for r in invalid if r["attack_result"] == "full")
+        reg_rows = [r for r in invalid if r["fault_kind"] == "register"]
+        reg_n = len(reg_rows)
+        reg_s = sum(1 for r in reg_rows if r["attack_result"] == "full")
+        return {"overall": (overall_s, overall_n), "register": (reg_s, reg_n)}
+
+    uni_r, qemu_r = rates(uni), rates(qemu)
+
+    src_path = os.path.join(FIG_DIR, "fig9_crosscheck_source.csv")
+    with open(src_path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["emulator", "split", "n_exploitable", "n_invalid_signatures",
+                    "p_exploitable_given_invalid", "ci95_low", "ci95_high"])
+        for name, r in (("unicorn", uni_r), ("qemu_arm", qemu_r)):
+            for split in ("overall", "register"):
+                s, n = r[split]
+                lo, hi = wilson_ci(s, n)
+                w.writerow([name, split, s, n, s / n if n else "", lo, hi])
+
+    fig, ax = plt.subplots(figsize=(6.5, 2.9))
+    emulators = ["Unicorn", "QEMU-ARM"]
+    splits = ["overall", "register"]
+    split_labels = {"overall": "Overall (reg+mem)", "register": "Register-only"}
+    x = range(len(emulators))
+    width = 0.35
+    for i, split in enumerate(splits):
+        vals = [uni_r[split][0] / uni_r[split][1], qemu_r[split][0] / qemu_r[split][1]]
+        cis = [wilson_ci(*uni_r[split]), wilson_ci(*qemu_r[split])]
+        err_lo = [max(0, v - lo) for v, (lo, hi) in zip(vals, cis)]
+        err_hi = [max(0, hi - v) for v, (lo, hi) in zip(vals, cis)]
+        offs = [xi + (i - 0.5) * width for xi in x]
+        ax.bar(offs, vals, width=width, label=split_labels[split],
+               color="#de2d26" if split == "overall" else "#2c7fb8")
+        ax.errorbar(offs, vals, yerr=[err_lo, err_hi], fmt="none", ecolor="black", capsize=3)
+        counts = [uni_r[split], qemu_r[split]]
+        for xo, v, (s, n) in zip(offs, vals, counts):
+            ax.text(xo, v + 0.03, f"{s}/{n}", ha="center", fontsize=7)
+    ax.set_xticks(list(x))
+    ax.set_xticklabels(emulators)
+    ax.set_ylim(0, 1.25)
+    ax.set_ylabel("P(exploitable | invalid signature), RSA-CRT")
+    ax.set_title("RSA-CRT exploitable rate: Unicorn vs.\\ QEMU-ARM\n"
+                  "(results/crosscheck.md; error bars = 95% Wilson CI)")
+    ax.legend(fontsize=8)
+    plt.tight_layout()
+    out_path = os.path.join(FIG_DIR, "fig9_crosscheck_grouped.png")
+    plt.savefig(out_path, dpi=150)
+    plt.close()
+    print(f"-> {out_path}\n-> {src_path}")
+
+
+# ---------------------------------------------------------------------------
+# Figure 10: RSA-CRT risk band per orbit (low/typical/high lambda)
+# ---------------------------------------------------------------------------
+def figure10_risk_band_rsa():
+    path = os.path.join(ROOT, "results", "risk_banded.csv")
+    with open(path, newline="") as f:
+        rows = [r for r in csv.DictReader(f) if r["algorithm"] == "rsa_crt"]
+
+    order = ["LEO", "GEO", "LUNAR"]
+    by_orbit = {r["orbit"]: r for r in rows}
+
+    src_path = os.path.join(FIG_DIR, "fig10_risk_band_rsa_source.csv")
+    with open(src_path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["orbit", "rate_type", "lambda_low", "lambda_typ", "lambda_high"])
+        for o in order:
+            r = by_orbit[o]
+            w.writerow([o, r["rate_type"], r["lambda_low"], r["lambda_typ"], r["lambda_high"]])
+
+    fig, ax = plt.subplots(figsize=(7, 2.9))
+    x = range(len(order))
+    lows = [max(float(by_orbit[o]["lambda_low"]), 1e-9) for o in order]
+    typs = [max(float(by_orbit[o]["lambda_typ"]), 1e-9) for o in order]
+    highs = [max(float(by_orbit[o]["lambda_high"]), 1e-9) for o in order]
+    width = 0.25
+    ax.bar([xi - width for xi in x], lows, width=width, label="low", color="#a1d99b")
+    ax.bar(list(x), typs, width=width, label="typical", color="#31a354")
+    ax.bar([xi + width for xi in x], highs, width=width, label="high", color="#006d2c")
+    ax.set_yscale("log")
+    ax.set_xticks(list(x))
+    ax.set_xticklabels([f"{o}\n({by_orbit[o]['rate_type']})" for o in order])
+    ax.set_ylabel("lambda (sig/year), RSA-CRT")
+    ax.set_title("RSA-CRT risk band by orbit and signing-rate scenario\n"
+                  "(results/risk_banded.csv)")
+    ax.legend(fontsize=8)
+    plt.tight_layout()
+    out_path = os.path.join(FIG_DIR, "fig10_risk_band_rsa.png")
+    plt.savefig(out_path, dpi=150)
+    plt.close()
+    print(f"-> {out_path}\n-> {src_path}")
+
+
+def check_sensitivity_heatmap_feasible():
+    """FIG request 4 (user): a heatmap of lambda as a function of b_bits x
+    N_sign. results/sensitivity.csv contains two INDEPENDENT 1-D sweeps
+    (n_sign_per_year at fixed b_bits=baseline, and b_bits_multiplier at
+    fixed n_sign=100000) -- never a crossed 2-D grid of both varied
+    together. Computing the missing grid cells would require evaluating
+    the risk formula at parameter combinations this project never actually
+    ran and committed, which is not reading a number from a committed
+    result file. Per the no-fabrication rule, this heatmap is SKIPPED;
+    Figure 4 (already in the paper) reports the same two sweeps as two
+    separate line plots, which the committed data does support."""
+    path = os.path.join(ROOT, "results", "sensitivity.csv")
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
+    combos = set((r["sweep_variable"], r["n_sign_per_year"], r["b_bits_multiplier"]) for r in rows)
+    print("SKIPPING sensitivity heatmap (lambda vs b_bits x N_sign): "
+          f"{path} contains only two independent 1-D sweeps "
+          f"(n_sign_per_year sweep at fixed b_bits, b_bits_multiplier sweep "
+          f"at fixed n_sign=100000), not a crossed 2-D grid varying both "
+          f"simultaneously -- no committed data point exists for most "
+          f"(b_bits, N_sign) combinations a heatmap would need. Building one "
+          f"would require computing values this project never ran, which "
+          f"would violate the real-data-only rule. See Figure 4 (existing, "
+          f"two line-plot sweeps) for the sensitivity data that IS committed.")
+
+
+# ---------------------------------------------------------------------------
+# Figure 11: RSA-CRT fault-location distribution (raw trial counts)
+# ---------------------------------------------------------------------------
+def figure11_rsa_fault_location_distribution():
+    """Distribution of WHERE faults were injected (not their exploitability
+    -- that is Figure 6), from task_c2a_rsa_campaign.csv's fault_kind
+    column. Only two categories exist in this committed campaign: register
+    and memory/stack; there is no third "other" category in the data, so
+    none is shown (reported here rather than invented)."""
+    path = os.path.join(ROOT, "results", "raw", "task_c2a_rsa_campaign.csv")
+    with open(path, newline="") as f:
+        rows = list(csv.DictReader(f))
+    import collections
+    counts = collections.Counter(r["fault_kind"] for r in rows)
+    cats = sorted(counts)
+    if set(cats) - {"register", "memory"}:
+        print(f"NOTE: fault_kind column has categories beyond register/memory: {cats}")
+
+    src_path = os.path.join(FIG_DIR, "fig11_rsa_fault_location_source.csv")
+    with open(src_path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["fault_kind", "n_trials", "frac_of_total"])
+        total = sum(counts.values())
+        for c in cats:
+            w.writerow([c, counts[c], counts[c] / total])
+
+    fig, ax = plt.subplots(figsize=(5, 3.2))
+    display = {"register": "Register", "memory": "Memory/stack"}
+    labels = [display.get(c, c) for c in cats]
+    vals = [counts[c] for c in cats]
+    ax.bar(labels, vals, color=["#de2d26", "#3182bd"])
+    for i, v in enumerate(vals):
+        ax.text(i, v + 15, str(v), ha="center", fontsize=9)
+    ax.set_ylabel("Number of fault trials")
+    ax.set_ylim(0, max(vals) * 1.2)
+    ax.set_title("RSA-CRT fault-location distribution\n"
+                  "(fault_kind column, task_c2a_rsa_campaign.csv;\n"
+                  "only 2 categories exist in this committed campaign)")
+    plt.tight_layout()
+    out_path = os.path.join(FIG_DIR, "fig11_rsa_fault_location.png")
+    plt.savefig(out_path, dpi=150)
+    plt.close()
+    print(f"-> {out_path}\n-> {src_path}")
+
+
+# ---------------------------------------------------------------------------
+# Table A: SEU rates used, per orbit, with source and measured/modeled label
+# ---------------------------------------------------------------------------
+def table_seu_rates():
+    path = os.path.join(ROOT, "data", "radiation", "seu_rates.csv")
+    with open(path, newline="") as f:
+        rows = {r["source_id"]: r for r in csv.DictReader(f)}
+    rates = _seu_rate_rows()
+
+    points = [
+        ("LEO", "low", "LADBURY2013_XTE_2002", "measured"),
+        ("LEO", "typ", "LADBURY2013_XTE_1996", "measured"),
+        ("LEO", "high", "BENTOUTOU2008_ALSAT1", "measured"),
+        ("GEO", "typ", "SPENVIS2026_GEO", "modeled"),
+        ("LUNAR", "typ", "SPENVIS2026_LUNAR", "modeled"),
+    ]
+    table_rows = []
+    for orbit, scenario, sid, status in points:
+        r = rows[sid]
+        table_rows.append({
+            "orbit": orbit, "scenario": scenario, "source_id": sid, "status": status,
+            "rate": rates[sid],
+            "satellite": r["satellite_or_device"],
+        })
+
+    src_path = os.path.join(FIG_DIR, "table_seu_rates_source.csv")
+    with open(src_path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["orbit", "scenario", "source_id", "status", "upsets_per_bit_per_day", "satellite_or_device"])
+        for r in table_rows:
+            w.writerow([r["orbit"], r["scenario"], r["source_id"], r["status"], r["rate"], r["satellite"]])
+
+    cite = {
+        "LADBURY2013_XTE_2002": r"\cite{ladbury2013ssr}",
+        "LADBURY2013_XTE_1996": r"\cite{ladbury2013ssr}",
+        "BENTOUTOU2008_ALSAT1": r"\cite{bentoutou2008alsat1}",
+        "SPENVIS2026_GEO": r"\cite{spenvis_tool}",
+        "SPENVIS2026_LUNAR": r"\cite{spenvis_tool}",
+    }
+    lines = []
+    lines.append(r"\begin{table}[t]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{SEU rates used in this paper's risk model, generated by "
+                 r"\texttt{paper/figures/make\_figures.py} from "
+                 r"\texttt{data/radiation/seu\_rates.csv} "
+                 r"(\texttt{paper/figures/table\_seu\_rates\_source.csv}).}")
+    lines.append(r"\label{tab:seurates}")
+    lines.append(r"\begin{tabular}{llcl}")
+    lines.append(r"\toprule")
+    lines.append(r"Orbit (scenario) & Rate (upsets/bit/day) & Status & Source \\")
+    lines.append(r"\midrule")
+    for r in table_rows:
+        lines.append(f"{r['orbit']} ({r['scenario']}) & {r['rate']:.3e} & "
+                      f"{r['status']} & {cite[r['source_id']]} \\\\")
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{table}")
+
+    out_path = os.path.join(FIG_DIR, "table_seu_rates.tex")
+    with open(out_path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"-> {out_path}\n-> {src_path}")
+
+
+# ---------------------------------------------------------------------------
+# Table B: signing targets -- algorithm, library, pinned commit/version
+# ---------------------------------------------------------------------------
+def table_signing_targets():
+    """Values below are cross-checked, not hand-typed blind: each commit
+    hash is asserted to literally appear in targets/SOURCES.md before the
+    table is built, so a future edit to SOURCES.md that changes a pinned
+    commit would make this assertion fail loudly rather than silently
+    publish a stale value."""
+    sources_path = os.path.join(ROOT, "targets", "SOURCES.md")
+    with open(sources_path, encoding="utf-8") as f:
+        sources_text = f.read()
+
+    rows = [
+        ("RSA-CRT", "project-original (Phase 1)", "n/a -- not vendored",
+         "scope-reduced demo signer"),
+        ("ECDSA P-256", "Mbed TLS / TF-PSA-Crypto", "597f3930559bc7826fec0452b39cbabf7e73ccc1",
+         "v4.3.0"),
+        ("Ed25519", "libsodium (ref10)", "0057d1cf87ef9249f609819e87d721abf12a438a",
+         "v1.0.24"),
+        ("ML-DSA-44", "PQClean", "0586a824fc0d49df0b6b6e9179d8d15d06d0974f",
+         "FIPS 204 param set"),
+    ]
+    for _, _, commit, _ in rows:
+        if commit != "n/a -- not vendored":
+            assert commit in sources_text, (
+                f"Commit {commit} not found verbatim in {sources_path}; "
+                f"refusing to publish a table that cannot be cross-checked "
+                f"against the committed sources file.")
+
+    src_path = os.path.join(FIG_DIR, "table_signing_targets_source.csv")
+    with open(src_path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["algorithm", "library", "pinned_commit_or_note", "version"])
+        for r in rows:
+            w.writerow(r)
+
+    lines = []
+    lines.append(r"\begin{table}[t]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{Signing targets: library and pinned commit/version "
+                 r"(cross-checked against \texttt{targets/SOURCES.md} by "
+                 r"\texttt{paper/figures/make\_figures.py}; "
+                 r"\texttt{paper/figures/table\_signing\_targets\_source.csv}).}")
+    lines.append(r"\label{tab:targets}")
+    lines.append(r"\small")
+    lines.append(r"\begin{tabular}{p{1.5cm}p{3.3cm}p{2.1cm}}")
+    lines.append(r"\toprule")
+    lines.append(r"Algorithm & Library & Version \\")
+    lines.append(r"\midrule")
+    for algo, lib, commit, version in rows:
+        commit_s = commit if commit == "n/a -- not vendored" else f"\\texttt{{{commit[:12]}...}}"
+        lines.append(f"{algo} & {lib} & {version} \\\\")
+        lines.append(r"\multicolumn{3}{p{7cm}}{\scriptsize\hspace{1em}commit " + commit_s + r"} \\")
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{table}")
+
+    out_path = os.path.join(FIG_DIR, "table_signing_targets.tex")
+    with open(out_path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"-> {out_path}\n-> {src_path}")
+
+
+# ---------------------------------------------------------------------------
+# Table C: attack per algorithm -- name/citation, precondition,
+# positive-control result, random-campaign result
+# ---------------------------------------------------------------------------
+def _read_positive_control_result(fname):
+    path = os.path.join(ROOT, "results", "positive_controls", fname)
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    for line in reversed(text.splitlines()):
+        if "RESULT: PASS" in line or "RESULT: FAIL" in line:
+            return "PASS" if "PASS" in line else "FAIL"
+    return "UNKNOWN"
+
+
+def table_attack_summary():
+    # Random-campaign results, recomputed here from the same raw CSVs as
+    # Table I/II above (not hand-typed), so this table cannot drift from
+    # the numbers already reported elsewhere in the paper.
+    with open(os.path.join(ROOT, "results", "raw", "task_c2a_rsa_campaign.csv"), newline="") as f:
+        rsa_rows = list(csv.DictReader(f))
+    rsa_s = sum(1 for r in rsa_rows if r["attack_result"] == "full")
+    rsa_n = len(rsa_rows)
+
+    # Exploited count (Task D/D2 attack logs) over the TOTAL number of real
+    # fault trials (Task C/C2 QEMU campaigns) -- same "exploit given fault"
+    # denominator as RSA-CRT's 386/2000 above and as Table I/II, so every
+    # row in this table is comparable.
+    exploit = {}
+    for fname in ("task_d_attack_log.csv", "task_d2_attack_log.csv"):
+        path = os.path.join(ROOT, "results", "raw", fname)
+        if not os.path.exists(path):
+            continue
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                t = row["target"]
+                exploit.setdefault(t, 0)
+                if row["key_recovered"] == "full":
+                    exploit[t] += 1
+
+    qemu_n = {}
+    for fname in ("task_c_campaign.csv", "task_c2_qemu_campaign.csv"):
+        path = os.path.join(ROOT, "results", "raw", fname)
+        with open(path, newline="") as f:
+            csv.field_size_limit(10 ** 9)
+            for r in csv.DictReader(f):
+                qemu_n[r["target"]] = qemu_n.get(r["target"], 0) + 1
+
+    def merge(keys):
+        n = sum(qemu_n.get(k, 0) for k in keys)
+        s = sum(exploit.get(k, 0) for k in keys)
+        return s, n
+
+    ecdsa_s, ecdsa_n = merge(["ecdsa_det", "ecdsa_hedged"])
+    ed_s, ed_n = merge(["ed25519_det"])
+
+    rows = [
+        {"algo": "RSA-CRT", "attack": r"Bellcore gcd attack~\cite{boneh2001bellcore}",
+         "precond": "one CRT branch faulty, other correct",
+         "pc_file": "rsa_crt_proof_output.txt",
+         "campaign": f"{rsa_s}/{rsa_n} ({rsa_s / rsa_n * 100:.1f}\\%)"},
+        {"algo": "ECDSA P-256", "attack": r"same-$r$ direct \& HNP lattice~\cite{naccache2005experimenting}",
+         "precond": "shared/biased nonce across signatures",
+         "pc_file": "ecdsa_proof_output.txt",
+         "campaign": f"{ecdsa_s}/{ecdsa_n} ({ecdsa_s / ecdsa_n * 100:.1f}\\%)"},
+        {"algo": "Ed25519", "attack": r"deterministic same-nonce~\cite{romailler2017eddsa}",
+         "precond": "two signatures, same (msg, key) nonce",
+         "pc_file": "ed25519_proof_output.txt",
+         "campaign": f"{ed_s}/{ed_n} ({ed_s / ed_n * 100:.1f}\\%)"},
+        {"algo": "ML-DSA-44", "attack": r"masking-vector reuse~\cite{bruinderink2018differential}",
+         "precond": "same masking vector $y$, different challenge",
+         "pc_file": "mldsa_proof_output.txt",
+         "campaign": "NOT MEASURABLE"},
+    ]
+    for r in rows:
+        r["pc_result"] = _read_positive_control_result(r["pc_file"])
+
+    src_path = os.path.join(FIG_DIR, "table_attack_summary_source.csv")
+    with open(src_path, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["algorithm", "precondition", "positive_control_result",
+                    "random_campaign_result", "positive_control_source"])
+        for r in rows:
+            w.writerow([r["algo"], r["precond"], r["pc_result"], r["campaign"], r["pc_file"]])
+
+    lines = []
+    lines.append(r"\begin{table*}[t]")
+    lines.append(r"\centering")
+    lines.append(r"\caption{Attack per algorithm: precondition, positive-control result, "
+                 r"and real random-fault-campaign result ($s$ exploitable out of "
+                 r"$n$ total fault trials), generated by "
+                 r"\texttt{paper/figures/make\_figures.py} "
+                 r"(\texttt{paper/figures/table\_attack\_summary\_source.csv}).}")
+    lines.append(r"\label{tab:attacks}")
+    lines.append(r"\small")
+    lines.append(r"\begin{tabular}{p{2.0cm}p{4.0cm}p{4.3cm}p{1.3cm}p{2.6cm}}")
+    lines.append(r"\toprule")
+    lines.append(r"Algorithm & Attack & Precondition & Pos.\ ctrl. & Campaign $s/n$ (\%) \\")
+    lines.append(r"\midrule")
+    for r in rows:
+        lines.append(f"{r['algo']} & {r['attack']} & {r['precond']} & "
+                      f"{r['pc_result']} & {r['campaign']} \\\\")
+    lines.append(r"\bottomrule")
+    lines.append(r"\end{tabular}")
+    lines.append(r"\end{table*}")
+
+    out_path = os.path.join(FIG_DIR, "table_attack_summary.tex")
+    with open(out_path, "w") as f:
+        f.write("\n".join(lines) + "\n")
+    print(f"-> {out_path}\n-> {src_path}")
+
+
 if __name__ == "__main__":
     figure1_risk_table()
     figure2_exploitable_fraction()
@@ -684,3 +1187,11 @@ if __name__ == "__main__":
     figure6_rsa_exploit_by_location()
     figure7_ecdsa_bias_threshold()
     table_permode_summary()
+    figure8_seu_rate_per_orbit()
+    figure9_crosscheck_grouped()
+    figure10_risk_band_rsa()
+    check_sensitivity_heatmap_feasible()
+    figure11_rsa_fault_location_distribution()
+    table_seu_rates()
+    table_signing_targets()
+    table_attack_summary()

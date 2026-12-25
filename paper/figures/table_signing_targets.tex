@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\caption{Signing targets: library and pinned commit/version (cross-checked against \texttt{targets/SOURCES.md} by \texttt{paper/figures/make\_figures.py}; \texttt{paper/figures/table\_signing\_targets\_source.csv}).}
+\label{tab:targets}
+\small
+\begin{tabular}{p{1.5cm}p{3.3cm}p{2.1cm}}
+\toprule
+Algorithm & Library & Version \\
+\midrule
+RSA-CRT & project-original (Phase 1) & scope-reduced demo signer \\
+\multicolumn{3}{p{7cm}}{\scriptsize\hspace{1em}commit n/a -- not vendored} \\
+ECDSA P-256 & Mbed TLS / TF-PSA-Crypto & v4.3.0 \\
+\multicolumn{3}{p{7cm}}{\scriptsize\hspace{1em}commit \texttt{597f3930559b...}} \\
+Ed25519 & libsodium (ref10) & v1.0.24 \\
+\multicolumn{3}{p{7cm}}{\scriptsize\hspace{1em}commit \texttt{0057d1cf87ef...}} \\
+ML-DSA-44 & PQClean & FIPS 204 param set \\
+\multicolumn{3}{p{7cm}}{\scriptsize\hspace{1em}commit \texttt{0586a824fc0d...}} \\
+\bottomrule
+\end{tabular}
+\end{table}

@@ -5,41 +5,20 @@
 \label{sec:targets}
 
 We study four signature schemes, each a real published implementation,
-not a from-scratch reimplementation, pinned at an exact upstream commit:
+not a from-scratch reimplementation, pinned at an exact upstream commit
+and cross-checked against that pin (Table~\ref{tab:targets},
+\texttt{targets/SOURCES.md}). RSA-CRT's compiler used
+\texttt{mbedtls\_ecdsa\_sign\_det\_ext} and \texttt{mbedtls\_ecdsa\_sign}
+for ECDSA's deterministic (RFC~6979) and hedged modes respectively;
+libsodium's ref10 Ed25519 is deterministic-only upstream (RFC~8032), with
+no bundled hedged mode; PQClean's ML-DSA-44 reference always draws fresh
+randomness, so our harness supplies a caller-controlled
+\texttt{randombytes()} to exercise FIPS~204~\S5.1's permitted all-zero
+deterministic variant. Each implementation was verified byte-for-byte or
+by full keypair-generate/sign/verify round trip against its own upstream
+test vectors before any fault campaign ran.
 
-\textbf{RSA-CRT.} A deliberately reduced-size (15-bit prime) demonstration
-key and signer (\texttt{targets/rsa\_crt\_sign.c}), written for this
-project in Phase~1 and explicitly documented as a scope-reduced original
-implementation (not a vendored library), so that its two CRT branches and
-combine step can be loaded directly as freestanding machine code into a
-bare-metal CPU emulator with no OS or libc dependency.
-
-\textbf{ECDSA P-256.} Mbed TLS / TF-PSA-Crypto, commit
-\texttt{597f3930559bc7826fec0452b39cbabf7e73ccc1} (Mbed TLS 4.3.0), with
-its crypto submodule TF-PSA-Crypto pinned at the exact commit that version
-expects. We exercise both \texttt{mbedtls\_ecdsa\_sign\_det\_ext}
-(deterministic, RFC~6979 nonce derivation) and \texttt{mbedtls\_ecdsa\_sign}
-(hedged/randomized). Deterministic signing was verified byte-for-byte
-against the RFC~6979 Appendix~A.2.5 P-256/SHA-256 test vector taken from
-this exact clone's own test suite.
-
-\textbf{Ed25519.} libsodium, commit
-\texttt{0057d1cf87ef9249f609819e87d721abf12a438a} (version 1.0.24), using
-the reference (``ref10'') implementation. libsodium's ref10 Ed25519 is
-deterministic-only upstream (RFC~8032); it has no bundled hedged-signing
-mode. Signing was verified byte-for-byte against the RFC~8032~\S7.1 TEST~1
-vector taken from this exact clone's own regression test.
-
-\textbf{ML-DSA-44.} PQClean, commit
-\texttt{0586a824fc0d49df0b6b6e9179d8d15d06d0974f}, the portable (``clean'')
-reference C implementation of the FIPS~204 ML-DSA-44 parameter set.
-PQClean's reference \texttt{crypto\_sign\_signature()} always draws fresh
-randomness for its per-signature value; FIPS~204~\S5.1 explicitly permits
-substituting an all-zero string for deterministic signing, which our
-harness exercises by supplying a caller-controlled \texttt{randombytes()}.
-Both the hedged and the deterministic (rnd\,=\,0) path were verified by a
-full real keypair-generate / sign / verify round trip, and by confirming a
-tampered signature byte is rejected.
+\input{figures/table_signing_targets.tex}
 
 \textbf{Honest note on target architecture.} Only the RSA-CRT target was
 ported to both a bare-metal Cortex-M build (Unicorn) and an ARM-Linux
@@ -58,22 +37,18 @@ Section~\ref{sec:limitations}.
 \subsection{Fault model}
 \label{sec:fault-model}
 
-We inject exactly one single-bit fault per signing trial, either flipping
-one bit of a general-purpose CPU register or one bit of one word in a
-bounded stack-memory window, at a uniformly random point during the
-signing operation and a uniformly random bit position -- modeling an SEU
-landing on live state during signing, not a chosen or repeated fault. Two
-successive fault-model widths were used across this project's campaigns:
-an initial narrow model restricted to a fixed post-hoc window
+We inject exactly one single-bit fault per signing trial, flipping one
+bit of a CPU register or one bit of a stack-memory word, at a uniformly
+random point and bit position during signing -- modeling an SEU on live
+state, not a chosen or repeated fault. Two fault-model widths were used:
+an initial narrow model over a fixed post-hoc window
 (\texttt{harness/inject.py}, \texttt{harness/qemu\_inject.py}), and a
-widened whole-function model spanning the \emph{entire} signing call tree
+widened whole-function model spanning the entire signing call tree
 (\texttt{harness/rsa\_whole\_function\_inject.py},
 \texttt{harness/qemu\_inject\_c2.py}), adopted after the narrow model was
-found to essentially never produce the specific preconditions (e.g.,
-shared-nonce or masking-vector reuse) the implemented attacks require.
-Results in Section~\ref{sec:results} draw on the widened-model campaigns
-except where stated otherwise, since they are the larger and more
-representative dataset.
+found to essentially never produce the preconditions (e.g., shared-nonce
+reuse) the implemented attacks require. Section~\ref{sec:results} draws on
+the widened-model campaigns except where stated, as the larger dataset.
 
 \subsection{Two independent emulators}
 \label{sec:harness}
@@ -106,33 +81,25 @@ only for the cross-check below.
 \subsection{Cross-checking the two emulators}
 \label{sec:crosscheck}
 
-Because this project has no access to physical radiation-test hardware,
-we treat agreement between two independently built CPU emulators running
-the \emph{same} algorithm as our substitute for a hardware fault-injection
-or irradiation test -- stated plainly, not equivalent to one. We
-re-implemented RSA-CRT as a normal ARM Linux process
-(\texttt{targets/arm\_linux/rsa\_crt\_sign.c}, the same three functions
-copied verbatim from the bare-metal source) and ran 300 QEMU-ARM trials
-(seed 2026) against the 2{,}000 Unicorn trials already collected (seed
-2024), both signing a different random message per trial.
+With no access to physical radiation-test hardware, we treat agreement
+between two independently built CPU emulators running the \emph{same}
+algorithm as our substitute for a hardware/irradiation test -- stated
+plainly, not equivalent to one. We re-implemented RSA-CRT as a normal ARM
+Linux process (\texttt{targets/arm\_linux/rsa\_crt\_sign.c}, the same
+three functions copied verbatim) and ran 300 QEMU-ARM trials (seed 2026)
+against the 2{,}000 Unicorn trials already collected (seed 2024).
 
-The register-fault-only Bellcore-exploitable rate agrees closely between
-the two emulators: 96.3\% (Unicorn, $n=401$) vs.\ 100\% (QEMU-ARM, $n=34$),
-overlapping 95\% confidence intervals, two-proportion $z=-1.15$ (not
-significant). The overall rate (register and memory faults combined)
-differs in a way that is statistically significant (96.3\% vs.\ 88.2\%,
-$z=2.83$, $p\approx0.005$) -- reported honestly rather than smoothed over
--- but the difference is fully explained by a genuine compiler/ABI
-difference, not an emulator defect: the Unicorn harness's bare-metal
-calling convention calls the two CRT branches and the combine step as
-three separate emulator invocations with a hardcoded 64-byte stack window
-that never happens to hold the live CRT intermediate, so every memory
-fault there either crashed the core or had no effect; the QEMU-ARM build
-instead compiles a single \texttt{main()} with a real Linux ABI stack
-frame under GCC \texttt{-O1}, which genuinely spills the live intermediate
-to a stack slot that a memory fault can corrupt (26/34 memory faults
-there were exploitable, 76.5\%). Full data and discussion are in
-\texttt{results/crosscheck.md}.
+The register-fault-only exploitable rate agrees closely (96.3\%
+Unicorn, $n=401$, vs.\ 100\% QEMU-ARM, $n=34$; overlapping 95\% CIs,
+$z=-1.15$, not significant; Figure~\ref{fig:crosscheckgrouped}). The
+overall rate differs significantly (96.3\% vs.\ 88.2\%, $z=2.83$,
+$p\approx0.005$) -- reported honestly, not smoothed over -- but this
+traces to a genuine compiler/ABI difference, not an emulator defect: the
+Unicorn harness's bare-metal calling convention never happens to spill
+the live CRT intermediate into its sampled 64-byte stack window, while
+QEMU-ARM's real Linux ABI stack frame under GCC \texttt{-O1} does spill it
+to a slot a memory fault can corrupt (26/34 memory faults exploitable,
+76.5\%). Full data in \texttt{results/crosscheck.md}.
 
 \subsection{Risk model construction}
 \label{sec:risk-model-method}
@@ -164,17 +131,13 @@ cumulative, not single-shot. Every input's measured/modeled/assumption
 status is restated at first use in Section~\ref{sec:results} and
 consolidated in Section~\ref{sec:limitations}.
 
-Composing a per-bit upset rate with a count of critical/sensitive bits
-into a component-level upset rate ($\lambda_{\mathrm{component}} =
-\lambda_{\mathrm{bit}} \times \text{critical bits}$) is not a method this
-paper invents: it is the standard first-order SEU mission-rate estimation
-technique from space reliability engineering, used for example by Hoque
-et al. to size FPGA dependability models from a CREME96-derived
-per-bit rate and an essential/critical-bit count~\cite{hoque2017seemitigation}.
-Our $P(\text{fault}) = r \cdot (t_{\mathrm{sign}}/86400) \cdot
-b_{\mathrm{bits}}$ term is the same composition, with $b_{\mathrm{bits}}$
-playing the role of a critical-bit count for the live sensitive state
-held during one signing operation. This paper's contribution is applying
-that known reliability-engineering method, for the first time to our
-knowledge, to cryptographic signing-key leakage specifically -- not a new
-risk-composition formula.
+Composing a per-bit upset rate with a critical-bit count into a
+component-level rate ($\lambda_{\mathrm{component}} = \lambda_{\mathrm{bit}}
+\times \text{critical bits}$) is the standard first-order SEU
+mission-rate technique from space reliability engineering, e.g.\ Hoque et
+al.'s FPGA dependability sizing from a CREME96-derived per-bit rate and
+critical-bit count~\cite{hoque2017seemitigation}. Our
+$P(\text{fault})$ term is the same composition, with $b_{\mathrm{bits}}$
+as the critical-bit count for signing's live sensitive state -- applying
+that known method, for the first time to our knowledge, to cryptographic
+signing-key leakage, not a new formula.

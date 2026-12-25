@@ -1,0 +1,3 @@
+fault_kind,n_trials,frac_of_total
+memory,1000,0.5
+register,1000,0.5

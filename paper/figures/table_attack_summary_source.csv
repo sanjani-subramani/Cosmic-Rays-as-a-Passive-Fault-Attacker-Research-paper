@@ -1,0 +1,5 @@
+algorithm,precondition,positive_control_result,random_campaign_result,positive_control_source
+RSA-CRT,"one CRT branch faulty, other correct",PASS,386/2000 (19.3\%),rsa_crt_proof_output.txt
+ECDSA P-256,shared/biased nonce across signatures,PASS,0/400 (0.0\%),ecdsa_proof_output.txt
+Ed25519,"two signatures, same (msg, key) nonce",PASS,0/200 (0.0\%),ed25519_proof_output.txt
+ML-DSA-44,"same masking vector $y$, different challenge",PASS,NOT MEASURABLE,mldsa_proof_output.txt

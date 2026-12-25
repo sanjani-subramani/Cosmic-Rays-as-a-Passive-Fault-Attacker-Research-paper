@@ -91,26 +91,21 @@ cost, and how much residual risk do they leave, measured rather than
 assumed?
 
 \textbf{Contributions.} We build a software-only, reproducible
-fault-injection harness spanning two independent CPU emulators (a
-bare-metal Unicorn harness and a QEMU-ARM + \texttt{gdb} harness running
-real Linux binaries) and four real cryptographic implementations, and use
-it to: (1) measure, not assume, the per-fault exploitability of RSA-CRT,
-ECDSA P-256, Ed25519, and ML-DSA-44 under both a narrow (Task C) and a
-widened, whole-function (Task C2) random single-bit fault model, including
-an explicit disclosure of what could not be measured (ML-DSA-44's packed
-FIPS~204 signature format); (2) cross-check our two emulators against each
-other on the same algorithm and explain, rather than paper over, the one
-statistically significant disagreement we found, which traces to a real
-compiler/ABI difference in where a live intermediate value is spilled to
-memory, not an emulator defect; (3) build a risk model that reports the
-assumption-light, per-fault exploitability as the primary quantity and
-reports annual and mission-exposure probabilities only as an explicitly
-labeled, assumption-dependent scenario band across the orbit's SEU rate
-and the satellite's signing workload; and (4) measure, not assume, the
-residual exploitability and overhead of three concrete countermeasures,
-and separately confirm that randomized signing defeats the
-deterministic-retransmission precondition the ECDSA and EdDSA/ML-DSA
-attacks we study depend on.
+fault-injection harness spanning two independent CPU emulators (bare-metal
+Unicorn; QEMU-ARM + \texttt{gdb} on real Linux binaries) and four real
+cryptographic implementations, and use it to: (1) measure, not assume,
+the per-fault exploitability of RSA-CRT, ECDSA P-256, Ed25519, and
+ML-DSA-44 under both a narrow and a widened, whole-function random
+single-bit fault model, with an explicit disclosure of what could not be
+measured (ML-DSA-44's packed FIPS~204 format); (2) cross-check our two
+emulators and explain, rather than paper over, the one significant
+disagreement found, which traces to a real compiler/ABI difference, not
+an emulator defect; (3) build a risk model reporting assumption-light
+per-fault exploitability as the primary quantity, with annual/mission
+probabilities only as a labeled, assumption-dependent band; and (4)
+measure the residual exploitability and overhead of three countermeasures,
+and confirm randomized signing defeats the deterministic-retransmission
+precondition our ECDSA/EdDSA/ML-DSA attacks depend on.
 
 \textbf{Scope, stated plainly.} Every result in this paper comes from
 software fault injection on two CPU emulators, not a physical hardware

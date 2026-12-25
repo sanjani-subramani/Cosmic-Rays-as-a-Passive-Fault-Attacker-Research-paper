@@ -92,7 +92,7 @@
   title  = {Public Coefficient Matters: A Practical Differential Fault Attack on {ML-DSA} and {HAETAE}},
   howpublished = {IACR Cryptology ePrint Archive, Report 2026/1344},
   year   = {2026},
-  note   = {Metadata verified; content not read in full}
+  note   = {Metadata only}
 }
 
 @misc{krahmer2024correction,
@@ -100,7 +100,7 @@
   title  = {Correction Fault Attacks on Randomized {CRYSTALS-Dilithium}},
   howpublished = {IACR Cryptology ePrint Archive, Report 2024/138},
   year   = {2024},
-  note   = {Metadata verified; content not read in full}
+  note   = {Metadata only}
 }
 
 @misc{jendral2024single,
@@ -108,7 +108,7 @@
   title  = {A Single Trace Fault Injection Attack on Hedged {CRYSTALS-Dilithium}},
   howpublished = {IACR Cryptology ePrint Archive, Report 2024/238},
   year   = {2024},
-  note   = {Metadata verified; content not read in full}
+  note   = {Metadata only}
 }
 
 @misc{bauer2025forging,
@@ -116,7 +116,7 @@
   title  = {Forging Dilithium and Falcon Signatures by Single Fault Injection},
   howpublished = {IACR Cryptology ePrint Archive, Report 2025/2029},
   year   = {2025},
-  note   = {Metadata verified; content not read in full}
+  note   = {Metadata only}
 }
 
 @techreport{nist2024fips204,
@@ -189,7 +189,7 @@
   booktitle = {Proc. SSH-SoC Workshop, Design Automation Conference (DAC)},
   year      = {2023},
   url       = {https://www.fau.edu/engineering/fau-rings/publications/efficient-and-side-channel-resistant-ed25519-on-arm-cortex-m4},
-  note      = {A journal version also appeared in IEEE Trans. Circuits and Systems I, June 2024; cycle counts (sign: 240{,}000 cycles) are for an ASSEMBLY-OPTIMIZED implementation, a lower bound vs. this project's unoptimized libsodium ref10 target}
+  note      = {Cycle counts (sign: 240{,}000 cycles) are for an ASSEMBLY-OPTIMIZED implementation, a lower bound vs. this project's unoptimized libsodium ref10 target}
 }
 
 @misc{wolfssl2025mldsabench,
@@ -207,7 +207,7 @@
   howpublished = {Source repository README (Android source mirror, commit 11999bb72)},
   year         = {2024},
   url          = {https://android.googlesource.com/platform/external/mbedtls/+/11999bb72/yotta/data/example-benchmark/README.md},
-  note         = {RSA-2048 private op 1349 ms, ECDSA-secp256r1 sign 387 ms, on an FRDM-K64F board; figures are presented in the README as illustrative "example output," with no board clock speed stated and an explicit "indicative only" caveat -- a weaker citation than the others, used anyway with this caveat stated}
+  note         = {RSA-2048 private op 1349 ms, ECDSA-secp256r1 sign 387 ms, on an FRDM-K64F board; README's own "example output," "indicative only" caveat -- a weaker citation, used anyway}
 }
 
 @misc{endurosat_obc,
@@ -227,7 +227,7 @@
   title   = {Formal Analysis of {SEU} Mitigation for Early Dependability and Performability Analysis of {FPGA}-based Space Applications},
   journal = {Journal of Applied Logic},
   year    = {2017},
-  note    = {Accepted version for publication in the Journal of Applied Logic, Elsevier; arXiv:1701.03836v2. Eq.~(6): $\lambda_{component} = \lambda_{bit} \times \text{Number of critical bits}$, with $\lambda_{bit}$ from CREME96 radiation cross-sections for a Xilinx Virtex-5 in HEO/LEO orbit -- verified directly from the paper's own PDF (Section 4.4). Cited as the standard reliability-engineering method of composing a per-bit SEU rate with a critical-bit count into a component-level upset rate, which this project applies (for the first time, to our knowledge) to cryptographic signing-key leakage rather than inventing the composition method},
+  note    = {arXiv:1701.03836v2. Eq.~(6): $\lambda_{component} = \lambda_{bit} \times \text{Number of critical bits}$ (Section 4.4). Cited as the standard reliability-engineering composition method this project applies to signing-key leakage, not a new formula},
   url     = {https://arxiv.org/abs/1701.03836}
 }
 
@@ -237,7 +237,7 @@
   howpublished = {ESA Enabling \& Support feature article},
   year         = {2021},
   url          = {https://www.esa.int/Enabling_Support/Space_Engineering_Technology/Raspberry_Pi-powered_cybersecurity_for_future_missions_tested_on_Space_Station},
-  note         = {Published 26 Mar.\ 2021; verified directly from ESA's own page. The Cryptographic ICE Cube (CryptIC) experiment flew a Raspberry Pi Zero to the ISS (Cygnus NG-11, 2019) for 22 months, testing two approaches to surviving radiation-induced key corruption (automatic re-keying on corruption detection; redundant key copies in reconfigurable FPGA tiles); the page states results were "still being analysed" as of publication and reports no quantified key-leakage or exploitability rate. Positioned here as adjacent resilience/detection work -- it tests whether a key can be KEPT WORKING after a bit flip, not whether a bit flip during signing LEAKS that key to a passive observer, which is this paper's question}
+  note         = {Published 26 Mar.\ 2021. CryptIC flew a Raspberry Pi Zero to the ISS for 22 months, testing re-keying and redundant FPGA-tile key copies against radiation-induced key corruption; results were "still being analysed" at publication, with no quantified key-leakage rate. Adjacent resilience work: tests whether a key stays WORKING after a bit flip, not whether a bit flip during signing LEAKS it}
 }
 
 @misc{dana2025logicalmaneuvers,
@@ -246,7 +246,7 @@
   howpublished = {arXiv:2501.13894 [cs.CR]; 9 pages, 10 figures, Workshop on the Security of Space and Satellite Systems (SpaceSec)},
   year         = {2025},
   url          = {https://arxiv.org/abs/2501.13894},
-  note         = {Verified directly from the arXiv abstract page. Detects and mitigates radiation- and glitch-induced PERMANENT hardware faults on a satellite RISC-V processor using delay-based sensors plus software recompilation/partial FPGA reconfiguration, validated with a laser fault-injection rig; does not discuss cryptographic keys or signing at all. Positioned here as adjacent detection/mitigation work at the hardware layer, not a measurement of signing-key leakage, which this paper's own SEU model addresses instead}
+  note         = {Detects/mitigates PERMANENT hardware faults on a satellite RISC-V processor via delay sensors and FPGA reconfiguration, laser-validated; does not discuss cryptographic keys or signing. Adjacent hardware-layer detection work, not a signing-key-leakage measurement}
 }
 
 % Seven IEEE Transactions references added 2026-12-24, each verified via
@@ -263,7 +263,7 @@
   pages   = {1821--1828},
   year    = {2023},
   doi     = {10.1109/TNS.2023.3239536},
-  note    = {Verified via Crossref (query.bibliographic match, exact title/author/volume/issue/page/DOI). Real, flown GEO in-flight SEU/SEL monitor data (Alphasat); we did not access the paper's own numeric rate figures (IEEE Xplore returned no content to our automated fetch), so we cite it as available real GEO flight data without claiming order-of-magnitude agreement with our modeled GEO rate -- see Section~\ref{sec:limitations}}
+  note    = {Real, flown GEO in-flight SEU/SEL monitor data (Alphasat); its own numeric rates were inaccessible to us (IEEE Xplore), so cited as available real GEO flight data without claiming agreement with our modeled GEO rate -- Section~\ref{sec:limitations}}
 }
 
 @article{gobatto2025cortexm,
@@ -274,8 +274,7 @@
   number  = {1},
   pages   = {45--53},
   year    = {2025},
-  doi     = {10.1109/TDMR.2024.3501193},
-  note    = {Verified via Crossref (exact title/author/volume/issue/page/DOI match). A real Arm Cortex-M soft-error characterization now exists in the literature; we did not integrate its device-specific cross-section into this project's risk model this cycle -- noted as future work (Section~\ref{sec:limitations})}
+  doi     = {10.1109/TDMR.2024.3501193}
 }
 
 @article{hansen2007onorbit,
@@ -287,7 +286,7 @@
   pages   = {2525--2533},
   year    = {2007},
   doi     = {10.1109/TNS.2007.908787},
-  note    = {Verified via WebSearch (title/author/venue/volume/issue/page/DOI); IEEE Xplore returned no content to our automated fetch, so we could not read the paper's own quantitative prediction-vs-flight comparison. Cited as available real on-orbit (GEO, DSP payload on 0.25-$\mu$m CMOS megagate ASICs) SEU data without claiming agreement with our modeled rate}
+  note    = {Prediction-vs-flight data inaccessible to us (IEEE Xplore); cited as real on-orbit (GEO) SEU data without claiming agreement with our modeled rate}
 }
 
 @article{harboesorensen2008proba2,
@@ -299,7 +298,7 @@
   pages   = {3082--3087},
   year    = {2008},
   doi     = {10.1109/TNS.2008.2006896},
-  note    = {Verified via Crossref (exact title/author-order/volume/issue/page/DOI match). PROBA-II's Technology Demonstration Module flew in an 800~km LEO polar orbit, not GEO; cited here as further real on-orbit SRAM SEU data supporting the claim that in-flight SEU measurements exist in the literature generally, alongside hansen2007onorbit, not as a second GEO data point}
+  note    = {PROBA-II flew in an 800~km LEO polar orbit, not GEO; cited as further real on-orbit SRAM SEU data}
 }
 
 @article{wang2025keccak,
@@ -310,7 +309,7 @@
   pages   = {10035--10050},
   year    = {2025},
   doi     = {10.1109/TIFS.2025.3607242},
-  note    = {Verified via Crossref (exact title/author/volume/page/DOI match; container-title confirmed as IEEE Trans. Inform. Forensic Secur., i.e. this is the published TIFS journal article, not only the IACR ePrint preprint). Identified a further ML-DSA fault-attack vector (targeting the Keccak sponge construction shared by ML-KEM and ML-DSA) not implemented in this project's campaigns}
+  note    = {Published TIFS journal article (not only the IACR ePrint preprint). Identifies a further ML-DSA fault-attack vector (Keccak sponge construction) not implemented in this project's campaigns}
 }
 
 @article{li2023ecdsaroundcounter,
@@ -322,7 +321,7 @@
   pages   = {2461--2474},
   year    = {2023},
   doi     = {10.1109/TCAD.2022.3231814},
-  note    = {Verified via Crossref (exact title/author/volume/issue/page/DOI match). Identified a further ECDSA fault-attack vector (targeting the scalar-multiplication round counter, recovering partial nonce bits for a lattice attack) distinct from the same-nonce-value precondition this project's own ECDSA campaign targets}
+  note    = {Identifies a further ECDSA fault-attack vector (scalar-multiplication round counter) distinct from the same-nonce-value precondition this project's own ECDSA campaign targets}
 }
 
 @article{hoffmann2021armory,
@@ -333,5 +332,5 @@
   pages   = {1058--1073},
   year    = {2021},
   doi     = {10.1109/TIFS.2020.3027143},
-  note    = {Verified via WebSearch (title/author/venue/volume/page/DOI; also cross-confirmed via DBLP listing and the paper's own arXiv mirror, arXiv:2105.13769). Cited as precedent that exhaustive, emulator-based fault simulation on ARM-M binaries is an established, peer-reviewed methodology, supporting this project's own software-fault-injection approach}
+  note    = {Cross-confirmed via DBLP and the paper's own arXiv mirror (arXiv:2105.13769). Cited as precedent that exhaustive, emulator-based fault simulation on ARM-M binaries is an established, peer-reviewed methodology}
 }

@@ -3,7 +3,13 @@
 
 Every number in this section is read directly from a committed result
 file (named at each point) produced by code in this project's repository;
-none is hand-typed or estimated.
+none is hand-typed or estimated. Table~\ref{tab:attacks} summarizes, per
+algorithm, the attack implemented, its precondition, whether its
+positive-control test passed on a known-synthetic fault, and its result
+on this project's real random-fault campaigns -- the per-algorithm map
+the rest of this section drills into.
+
+\input{figures/table_attack_summary.tex}
 
 \subsection{RQ1: per-algorithm exploitability given a fault}
 \label{sec:rq1}
@@ -72,6 +78,21 @@ column, \texttt{results/raw/task\_c2a\_rsa\_campaign.csv}). Generated from
 this CSV by \texttt{make\_figures.py}. Source data:
 \texttt{paper/figures/fig6\_rsa\_exploit\_by\_location\_source.csv}.}
 \label{fig:rsalocation}
+\end{figure}
+
+Figure~\ref{fig:rsalocdist} shows the raw trial-count distribution behind
+that split: 1,000 register-fault and 1,000 memory/stack-fault trials by
+construction (\texttt{fault\_kind} column); no third ``other'' location
+category exists in this committed campaign.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures/fig11_rsa_fault_location.png}
+\caption{RSA-CRT fault-location trial-count distribution (not
+exploitability -- compare Figure~\ref{fig:rsalocation}).
+\texttt{fault\_kind} column, \texttt{task\_c2a\_rsa\_campaign.csv}.
+Source data: \texttt{paper/figures/fig11\_rsa\_fault\_location\_source.csv}.}
+\label{fig:rsalocdist}
 \end{figure}
 
 ECDSA and Ed25519 both
@@ -182,6 +203,20 @@ $n$  & 401    & 68     & 401    & 34 \\
 \end{tabular}
 \end{table}
 
+Figure~\ref{fig:crosscheckgrouped} shows this same comparison visually.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures/fig9_crosscheck_grouped.png}
+\caption{RSA-CRT exploitable rate, Unicorn vs.\ QEMU-ARM, overall and
+register-fault-only. Generated from
+\texttt{results/raw/task\_c2a\_rsa\_campaign.csv} and
+\texttt{results/raw/task\_e\_rsa\_qemu\_crosscheck.csv} by
+\texttt{make\_figures.py}. Source data:
+\texttt{paper/figures/fig9\_crosscheck\_source.csv}.}
+\label{fig:crosscheckgrouped}
+\end{figure}
+
 \subsection{RQ2: risk model}
 \label{sec:rq2}
 
@@ -211,6 +246,16 @@ Lunar (modeled)  & $9.9\times10^{-2}$ & $9.9$              & $9.9\times10^{2}$ \
 \bottomrule
 \end{tabular}
 \end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures/fig10_risk_band_rsa.png}
+\caption{RSA-CRT risk band (low/typical/high $\lambda$) per orbit.
+Generated from \texttt{results/risk\_banded.csv} by
+\texttt{make\_figures.py}. Source data:
+\texttt{paper/figures/fig10\_risk\_band\_rsa\_source.csv}.}
+\label{fig:riskband}
+\end{figure}
 
 Table~\ref{tab:banded}'s GEO/lunar band itself spans roughly
 $0.1$ to $990$ key-leaking signatures/year -- a $10{,}000\times$ range
@@ -270,7 +315,12 @@ exactly a $10\times$ change in $\lambda$, for algorithms with nonzero
 measured exploitability. This is a direct, visible way to see how much of
 Table~\ref{tab:banded}'s headline GEO/lunar figure rests on the stated
 workload and $b_{\mathrm{bits}}$ assumptions, rather than on the measured
-exploit rate itself.
+exploit rate itself. (A joint $b_{\mathrm{bits}}\times N_{\mathrm{sign}}$
+heatmap was considered but is not built: \texttt{results/sensitivity.csv}
+sweeps these two inputs independently, not as a crossed grid, so most
+cells such a heatmap would need have no committed data point; computing
+them would mean evaluating the risk formula at combinations this project
+never actually ran, which we do not do.)
 
 \begin{figure}[t]
 \centering

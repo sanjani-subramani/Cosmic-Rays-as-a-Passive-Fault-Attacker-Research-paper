@@ -1,0 +1,6 @@
+orbit,scenario,source_id,status,upsets_per_bit_per_day
+LEO,low,LADBURY2013_XTE_2002,measured,1.304e-07
+LEO,typ,LADBURY2013_XTE_1996,measured,4.657e-07
+LEO,high,BENTOUTOU2008_ALSAT1,measured,1e-06
+GEO,typ,SPENVIS2026_GEO,modeled,0.0045739
+LUNAR,typ,SPENVIS2026_LUNAR,modeled,0.0046004

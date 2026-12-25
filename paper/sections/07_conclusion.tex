@@ -36,19 +36,13 @@ verify-before-release: it eliminated all measured residual exploitability
 at roughly a third of the instruction cost of redundant computation, and
 at no memory-overhead cost at all.
 
-\textbf{Future work.} The limitations enumerated in
-Section~\ref{sec:limitations} point directly to the highest-value next
-steps: (1) implementing ML-DSA-44's packed-signature decoding, to replace
-its NOT-MEASURABLE result with a real measured exploit rate; (2) a real,
-full-size RSA-2048 fault campaign, to replace the reduced-size-key proxy
-currently used for RSA-CRT's measured conditional probabilities; (3) a
-natural (non-targeted) measurement of how often a random fault produces a
-usefully nonce-biased ECDSA signature, to replace the current
-targeted-fault-only framing of ECDSA's lattice-attack risk with a real
-natural-rate estimate; (4) porting ECDSA, Ed25519, and ML-DSA-44 to
-bare-metal Cortex-M builds, to close the ARM-Linux-vs-bare-metal gap
-noted in Section~\ref{sec:limitations}; (5) a physical hardware
-fault-injection or radiation-beam test, to validate this project's
-software-emulator substitute directly; and (6) a measured, rather than
-SPENVIS-modeled, GEO or lunar SEU rate, should one become available in
-the published literature.
+\textbf{Future work.} Section~\ref{sec:limitations}'s limitations point to
+the highest-value next steps: (1) implementing ML-DSA-44's
+packed-signature decoding to replace NOT-MEASURABLE with a real rate; (2)
+a full-size RSA-2048 fault campaign, replacing the reduced-size-key proxy;
+(3) a natural (non-targeted) measurement of ECDSA nonce-bias rate, to
+replace the targeted-fault-only framing; (4) porting ECDSA, Ed25519, and
+ML-DSA-44 to bare-metal Cortex-M, closing the ARM-Linux gap; (5) a
+physical hardware or radiation-beam test, to validate this project's
+emulator substitute; and (6) a measured, rather than SPENVIS-modeled, GEO
+or lunar SEU rate, should one become available.

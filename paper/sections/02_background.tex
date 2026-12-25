@@ -24,7 +24,20 @@ against a second measured LEO rate reported for a CubeSat on-board
 computer~\cite{bentoutou2008alsat1}), and SPENVIS-modeled GEO and lunar
 rates~\cite{spenvis_tool} (Section~\ref{sec:methodology}); we never present a modeled rate as
 measured, and we say so in every figure and table caption where it
-applies.
+applies. Table~\ref{tab:seurates} and Figure~\ref{fig:seuorbit} give the
+exact rates used, per orbit, with source and measured/modeled status.
+
+\input{figures/table_seu_rates.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.85\columnwidth]{figures/fig8_seu_rate_per_orbit.png}
+\caption{SEU rate per orbit, measured (LEO) vs.\ modeled (GEO, lunar).
+Generated from \texttt{data/radiation/seu\_rates.csv} by
+\texttt{make\_figures.py}. Source data:
+\texttt{paper/figures/fig8\_seu\_rate\_per\_orbit\_source.csv}.}
+\label{fig:seuorbit}
+\end{figure}
 
 \subsection{Signature fault attacks}
 
@@ -35,28 +48,23 @@ resulting faulty signature, together with the (unmodified) message and
 the (public) verification key, reveals enough information to recover the
 key. Three mechanisms are relevant to the schemes this paper studies.
 
-\textbf{RSA-CRT (Bellcore attack).} When RSA signing is accelerated with
-the Chinese Remainder Theorem, the signature is assembled from two
-independent half-size exponentiations, one modulo each prime factor of
-the modulus. Boneh, DeMillo, and Lipton showed that if exactly one of
-these two halves is corrupted by a fault and the other is computed
-correctly, a single $\gcd$ computation between the faulty signature and
-the public key recovers a prime factor of the modulus outright --
-no further signatures, timing information, or power traces are
+\textbf{RSA-CRT (Bellcore attack).} CRT-accelerated RSA signing assembles
+the signature from two independent half-size exponentiations, one modulo
+each prime factor. Boneh, DeMillo, and Lipton showed that if exactly one
+half is corrupted by a fault and the other is correct, a single $\gcd$
+between the faulty signature and the public key recovers a prime factor
+outright -- no further signatures, timing, or power traces
 needed~\cite{boneh2001bellcore}.
 
-\textbf{ECDSA/EdDSA nonce-based attacks.} These schemes sign by committing
-to a per-signature secret nonce $k$ and computing a signature that is
-linear in $k$ and the private key $d$. If a fault corrupts the signature's
-computation \emph{after} the nonce has already been used to compute the
-signature's $r$ component, a second, unfaulted signature of the same
-message yields a shared $r$ from which the true $k$, and then $d$, can be
-solved directly. If instead a fault biases \emph{a range of low-order
-bits} of the nonce across several otherwise-independent signatures,
-Naccache, Nguyen, Tunstall, and Whelan show that, given enough such
-biased signatures, $d$ can be recovered by solving a hidden number problem
-instance via lattice reduction~\cite{naccache2005experimenting} -- the
-same family of techniques used against deterministic EdDSA
+\textbf{ECDSA/EdDSA nonce-based attacks.} These schemes commit to a
+per-signature secret nonce $k$ and compute a signature linear in $k$ and
+the private key $d$. A fault after the nonce is used to compute $r$,
+combined with a second unfaulted signature of the same message, yields a
+shared $r$ from which $k$, then $d$, can be solved directly. If instead a
+fault biases a range of low-order nonce bits across several signatures,
+Naccache et al.\ show $d$ is recoverable by solving a hidden number
+problem via lattice reduction~\cite{naccache2005experimenting} -- the
+same family used against deterministic EdDSA
 nonces~\cite{romailler2017eddsa,samwel2018wolfssl,cao2020latticefault}.
 
 \textbf{ML-DSA/Dilithium masking-vector reuse.} Lattice-based signatures
@@ -102,20 +110,17 @@ firmware, not radiation).
 \subsection{Why space differs from Sullivan et al.\ and Ryan et al.'s Earth-based setting}
 
 Three differences motivate treating satellites as a distinct case rather
-than assuming Earth-based fault rates transfer directly. First, the
-radiation environment is categorically different and orbit-dependent: a
-LEO spacecraft's SEU rate, while already far above sea-level cosmic-ray
-flux, is itself typically orders of magnitude below GEO or lunar-distance
-rates, because higher orbits spend more time exposed to galactic cosmic
-rays and solar particles with far less geomagnetic shielding
-(Section~\ref{sec:methodology} gives the exact measured and modeled
-figures this paper uses). Second, a satellite's signing key, once
-exposed, cannot be physically replaced or re-provisioned the way an
-internet-facing server's key can -- a compromised on-board signing key may
-remain exploitable for the remainder of a multi-year mission. Third,
-satellite on-board computers are tightly power-, mass-, and
-radiation-hardening-budget-constrained, so software or hardware
-countermeasures that are cheap to add on a terrestrial server (redundant
-computation, large ECC-protected memories) carry a real, measurable
-resource cost that this paper quantifies rather than assumes away
-(Section~\ref{sec:results}).
+than assuming Earth-based fault rates transfer directly. \textbf{Radiation
+environment:} a LEO spacecraft's SEU rate, already far above sea-level
+cosmic-ray flux, is itself orders of magnitude below GEO or
+lunar-distance rates, since higher orbits spend more time exposed to
+galactic cosmic rays and solar particles with far less geomagnetic
+shielding (Table~\ref{tab:seurates}, Section~\ref{sec:methodology}).
+\textbf{Key lifetime:} a satellite's signing key, once exposed, cannot be
+physically replaced the way an internet-facing server's key can -- it may
+remain exploitable for the rest of a multi-year mission.
+\textbf{Hardening budget:} satellite on-board computers are
+power-/mass-/radiation-budget-constrained, so countermeasures cheap on a
+terrestrial server (redundant computation, large ECC-protected memories)
+carry a real, measurable resource cost this paper quantifies rather than
+assumes away (Section~\ref{sec:rq3}).
